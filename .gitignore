@@ -1,0 +1,15 @@
+# Cấu hình nhạy cảm (chứa DB password, GEMINI_API_KEY, SMTP, OAuth secret)
+config/env.local.php
+.env
+
+# Ảnh người dùng tải lên & Nhật ký ứng dụng
+uploads/avatars/*
+!uploads/avatars/.htaccess
+storage/logs/*
+!storage/logs/.htaccess
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
