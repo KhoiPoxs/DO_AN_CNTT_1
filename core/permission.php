@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/session.php';
 
+/** Bắt buộc người dùng đã đăng nhập; nếu chưa sẽ trả HTTP 401 (API) hoặc lưu URL hiện tại rồi chuyển về trang đăng nhập. */
 function require_login(bool $isJsonApi = false): array
 {
     $user = current_user();
@@ -12,18 +13,29 @@ function require_login(bool $isJsonApi = false): array
         if ($isJsonApi) {
             json_response(['ok' => false, 'message' => 'Bạn cần đăng nhập để thực hiện thao tác này.'], 401);
         }
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !empty($_SERVER['REQUEST_URI'])) {
+            $uri = (string) $_SERVER['REQUEST_URI'];
+            $base = BASE_URL;
+            $rel = ($base !== '' && str_starts_with($uri, $base)) ? substr($uri, strlen($base)) : $uri;
+            $rel = ltrim($rel, '/');
+            if ($rel !== '' && !str_starts_with($rel, 'login.php') && !str_contains($rel, '://')) {
+                $_SESSION['login_redirect'] = $rel;
+            }
+        }
         set_flash('warning', 'Vui lòng đăng nhập để tiếp tục.');
         redirect('login.php');
     }
     return $user;
 }
 
+/** Kiểm tra người dùng hiện tại có vai trò Quản trị viên (quan_tri_vien) hay không. */
 function is_admin(?array $user = null): bool
 {
     $u = $user ?? current_user();
     return $u !== null && ($u['ma_vai_tro'] ?? '') === 'quan_tri_vien';
 }
 
+/** Bắt buộc quyền Quản trị viên; ghi nhật ký bảo mật và trả HTTP 403 nếu tài khoản không đủ quyền. */
 function require_admin(bool $isJsonApi = false): array
 {
     $user = require_login($isJsonApi);

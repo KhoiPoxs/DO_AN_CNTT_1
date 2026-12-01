@@ -20,6 +20,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+/** Lấy thông tin người dùng đang đăng nhập từ Session hoặc cookie Remember Me (có kiểm tra thu hồi phiên). */
 function current_user(): ?array
 {
     static $resolved = false;
@@ -101,18 +102,156 @@ function current_user(): ?array
     return null;
 }
 
+/** Đọc danh sách tài khoản đã từng đăng nhập từ cookie HttpOnly aq_saved_accounts. */
+function aq_lay_tai_khoan_da_luu(): array
+{
+    $raw = $_COOKIE['aq_saved_accounts'] ?? '';
+    if ($raw === '') {
+        return [];
+    }
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded)) {
+        return [];
+    }
+    $clean = [];
+    foreach ($decoded as $item) {
+        if (!is_array($item) || empty($item['uid'])) {
+            continue;
+        }
+        $uid = (int) $item['uid'];
+        if ($uid <= 0) {
+            continue;
+        }
+        $clean[$uid] = [
+            'uid' => $uid,
+            'tok' => is_string($item['tok'] ?? null) && $item['tok'] !== '' ? $item['tok'] : null,
+            'last' => (int) ($item['last'] ?? time()),
+        ];
+    }
+    return array_values($clean);
+}
+
+/** Ghi danh sách tài khoản đã từng đăng nhập vào cookie HttpOnly (tối đa 8 tài khoản, hiệu lực 30 ngày). */
+function aq_ghi_cookie_tai_khoan_da_luu(array $items): void
+{
+    $items = array_slice(array_values($items), 0, 8);
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    $val = json_encode($items, JSON_UNESCAPED_SLASHES);
+    $_COOKIE['aq_saved_accounts'] = $val;
+    setcookie('aq_saved_accounts', $val, [
+        'expires' => time() + 30 * 86400,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
+/** Thêm hoặc cập nhật thông tin tài khoản vừa đăng nhập/đăng xuất vào danh sách chuyển tài khoản. */
+function aq_luu_tai_khoan_da_dang_nhap(int $userId, ?string $switchToken): void
+{
+    $items = aq_lay_tai_khoan_da_luu();
+    $filtered = array_values(array_filter($items, static fn($it) => (int) $it['uid'] !== $userId));
+    array_unshift($filtered, [
+        'uid' => $userId,
+        'tok' => $switchToken,
+        'last' => time(),
+    ]);
+    aq_ghi_cookie_tai_khoan_da_luu($filtered);
+}
+
+/** Gỡ một tài khoản khỏi danh sách đã lưu trên trình duyệt và trả về token chuyển đổi cũ (nếu có). */
+function aq_xoa_tai_khoan_da_luu(int $userId): ?string
+{
+    $items = aq_lay_tai_khoan_da_luu();
+    $removedToken = null;
+    $kept = [];
+    foreach ($items as $it) {
+        if ((int) $it['uid'] === $userId) {
+            $removedToken = $it['tok'] ?? null;
+        } else {
+            $kept[] = $it;
+        }
+    }
+    aq_ghi_cookie_tai_khoan_da_luu($kept);
+    return $removedToken;
+}
+
+/** Lấy danh sách hồ sơ các tài khoản đã từng đăng nhập trên trình duyệt để hiển thị mục Chuyển tài khoản. */
+function aq_danh_sach_tai_khoan_chuyen(PDO $pdo, int $currentUid): array
+{
+    $items = aq_lay_tai_khoan_da_luu();
+    $map = [];
+    foreach ($items as $it) {
+        $map[(int) $it['uid']] = $it;
+    }
+    if ($currentUid > 0 && !isset($map[$currentUid])) {
+        $map[$currentUid] = ['uid' => $currentUid, 'tok' => null, 'last' => time()];
+    }
+    if (!$map) {
+        return [];
+    }
+
+    $uids = array_keys($map);
+    $inMarks = implode(',', array_fill(0, count($uids), '?'));
+    $stmt = $pdo->prepare("
+        SELECT nd.id, nd.ten_tai_khoan, nd.ho_ten, nd.email, nd.anh_dai_dien, nd.cap_do, nd.trang_thai, vt.ten_vai_tro
+        FROM nguoi_dung nd
+        INNER JOIN vai_tro vt ON vt.id = nd.vai_tro_id
+        WHERE nd.id IN ($inMarks) AND nd.trang_thai = 'hoat_dong'
+    ");
+    $stmt->execute($uids);
+    $rows = $stmt->fetchAll();
+
+    $chkTok = $pdo->prepare('
+        SELECT id FROM phien_dang_nhap
+        WHERE nguoi_dung_id = ? AND token_ghi_nho = ? AND dang_hoat_dong = 1 AND het_han_luc > NOW()
+        LIMIT 1
+    ');
+
+    $result = [];
+    foreach ($rows as $r) {
+        $id = (int) $r['id'];
+        $meta = $map[$id] ?? ['tok' => null, 'last' => 0];
+        $canQuick = false;
+        if ($id !== $currentUid && !empty($meta['tok'])) {
+            $chkTok->execute([$id, hash('sha256', (string) $meta['tok'])]);
+            $canQuick = (bool) $chkTok->fetch();
+        }
+        $result[] = [
+            'id' => $id,
+            'ten_tai_khoan' => $r['ten_tai_khoan'],
+            'ho_ten' => $r['ho_ten'],
+            'email' => $r['email'],
+            'anh_dai_dien' => $r['anh_dai_dien'],
+            'cap_do' => (int) $r['cap_do'],
+            'ten_vai_tro' => $r['ten_vai_tro'],
+            'is_current' => ($id === $currentUid),
+            'can_quick_switch' => $canQuick,
+            'last' => (int) ($meta['last'] ?? 0),
+        ];
+    }
+
+    usort($result, static function (array $a, array $b): int {
+        if ($a['is_current'] !== $b['is_current']) {
+            return $a['is_current'] ? -1 : 1;
+        }
+        return $b['last'] <=> $a['last'];
+    });
+    return $result;
+}
+
+/** Khởi tạo phiên đăng nhập mới, lưu thiết bị vào phien_dang_nhap và tạo cookie Ghi nhớ 30 ngày (nếu chọn). */
 function khoi_tao_phien_nguoi_dung(PDO $pdo, array $user, bool $rememberMe = false): void
 {
     session_regenerate_id(true);
     $_SESSION['user_id'] = (int) $user['id'];
     $_SESSION['vai_tro'] = $user['ma_vai_tro'] ?? 'hoc_vien';
 
-    $rememberHash = null;
-    $expiresAt = null;
+    $rawToken = bin2hex(random_bytes(32));
+    $rememberHash = hash('sha256', $rawToken);
+    $expiresAt = date('Y-m-d H:i:s', time() + 30 * 86400);
     if ($rememberMe) {
-        $rawToken = bin2hex(random_bytes(32));
-        $rememberHash = hash('sha256', $rawToken);
-        $expiresAt = date('Y-m-d H:i:s', time() + 30 * 86400);
         $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
         setcookie('aq_remember', $user['id'] . ':' . $rawToken, [
             'expires' => time() + 30 * 86400,
@@ -122,6 +261,8 @@ function khoi_tao_phien_nguoi_dung(PDO $pdo, array $user, bool $rememberMe = fal
             'samesite' => 'Lax',
         ]);
     }
+
+    aq_luu_tai_khoan_da_dang_nhap((int) $user['id'], $rawToken);
 
     $stmt = $pdo->prepare('
         INSERT INTO phien_dang_nhap (nguoi_dung_id, ma_phien_php, token_ghi_nho, ten_thiet_bi, dia_chi_ip, user_agent, dang_hoat_dong, het_han_luc)
@@ -141,13 +282,16 @@ function khoi_tao_phien_nguoi_dung(PDO $pdo, array $user, bool $rememberMe = fal
         ->execute([(int) $user['id']]);
 }
 
+/** Đăng xuất phiên hiện tại, đánh dấu hết hiệu lực trong DB và xóa cookie phiên/Remember Me. */
 function dang_xuat_hien_tai(): void
 {
     try {
         $pdo = get_db();
         if (!empty($_SESSION['user_id'])) {
+            $uid = (int) $_SESSION['user_id'];
             $pdo->prepare('UPDATE phien_dang_nhap SET dang_hoat_dong = 0 WHERE ma_phien_php = ? AND nguoi_dung_id = ?')
-                ->execute([session_id(), (int) $_SESSION['user_id']]);
+                ->execute([session_id(), $uid]);
+            aq_luu_tai_khoan_da_dang_nhap($uid, null);
         }
     } catch (Throwable $e) {
         // Bỏ qua lỗi DB khi logout

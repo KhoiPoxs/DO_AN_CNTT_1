@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../core/permission.php';
+require_once __DIR__ . '/../../core/auth.php';
 require_once __DIR__ . '/../../core/mail_helper.php';
 
 $user = require_login(true);
@@ -67,11 +68,18 @@ if ($action === 'request_email_change') {
     if ($dup->fetch()) {
         json_response(['ok' => false, 'message' => 'Email này đã thuộc về tài khoản khác.'], 400);
     }
+    $chk = aq_otp_kiem_tra_truoc_gui($pdo, 'change_email', $newEmail, $uid);
+    if (!$chk['ok']) {
+        json_response(['ok' => false, 'message' => $chk['message']], 429);
+    }
     $token = bin2hex(random_bytes(24));
     $pdo->prepare('UPDATE nguoi_dung SET email_cho_xac_thuc = ?, ma_xac_thuc_email = ?, han_xac_thuc_email = DATE_ADD(NOW(), INTERVAL 24 HOUR) WHERE id = ?')
         ->execute([$newEmail, $token, $uid]);
     $link = full_url('verify_email.php?token=' . urlencode($token));
     $mailRes = gui_email_smtp($newEmail, $user['ho_ten'], '[AlgoQuest] Xác thực thay đổi Email', "<p>Nhấn vào liên kết sau để xác thực email mới: <a href='" . e($link) . "'>" . e($link) . "</a></p>");
+    if ($mailRes['ok']) {
+        aq_otp_danh_dau_da_gui($pdo, 'change_email', $newEmail);
+    }
     json_response([
         'ok' => $mailRes['ok'],
         'message' => $mailRes['ok'] ? 'Đã gửi liên kết xác thực tới ' . $newEmail : ('Chưa gửi được email: ' . $mailRes['message']),

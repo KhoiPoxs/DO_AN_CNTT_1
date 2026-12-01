@@ -337,6 +337,48 @@ CREATE TABLE `ket_qua_thi` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
+-- 13b. Bảng bai_lam_nhap (lưu tự động các lựa chọn đang làm đa thiết bị)
+-- ----------------------------------------------------------------------------
+DROP TABLE IF EXISTS `bai_lam_nhap`;
+CREATE TABLE `bai_lam_nhap` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `nguoi_dung_id` INT UNSIGNED NOT NULL,
+  `khoa_bai_lam` VARCHAR(120) NOT NULL,
+  `de_thi_id` INT UNSIGNED DEFAULT NULL,
+  `chuong_id` INT UNSIGNED DEFAULT NULL,
+  `che_do_thi` VARCHAR(30) NOT NULL DEFAULT 'luyen_tap',
+  `tieu_de` VARCHAR(220) NOT NULL,
+  `question_ids_json` LONGTEXT NOT NULL,
+  `dap_an_chon_json` LONGTEXT NOT NULL,
+  `thoi_gian_phut` INT UNSIGNED NOT NULL DEFAULT 15,
+  `bat_dau_luc` DATETIME NOT NULL,
+  `het_han_luc` DATETIME DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_nhap_user_key` (`nguoi_dung_id`, `khoa_bai_lam`),
+  KEY `idx_nhap_updated` (`nguoi_dung_id`, `updated_at` DESC),
+  CONSTRAINT `fk_nhap_user` FOREIGN KEY (`nguoi_dung_id`) REFERENCES `nguoi_dung` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- 13c. Bảng otp_rate_limits (giới hạn gửi OTP 60s & chặn spam 24h nếu quá 5 lần chưa dùng mã)
+-- ----------------------------------------------------------------------------
+DROP TABLE IF EXISTS `otp_rate_limits`;
+CREATE TABLE `otp_rate_limits` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `pham_vi` VARCHAR(30) NOT NULL,
+  `email` VARCHAR(160) NOT NULL,
+  `so_lan_gui_chua_dung` INT UNSIGNED NOT NULL DEFAULT 0,
+  `lan_gui_cuoi` DATETIME DEFAULT NULL,
+  `chan_den_luc` DATETIME DEFAULT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_otp_limit_scope_email` (`pham_vi`, `email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
 -- 14. Bảng phong_thi
 -- ----------------------------------------------------------------------------
 DROP TABLE IF EXISTS `phong_thi`;
@@ -351,7 +393,7 @@ CREATE TABLE `phong_thi` (
   `so_cau_hoi` INT UNSIGNED NOT NULL DEFAULT 10,
   `thoi_gian_phut` INT UNSIGNED NOT NULL DEFAULT 10,
   `so_nguoi_toi_da` TINYINT UNSIGNED NOT NULL DEFAULT 20,
-  `trang_thai` ENUM('cho','dang_thi','ket_thuc') NOT NULL DEFAULT 'cho',
+  `trang_thai` ENUM('cho','dang_thi','ket_thuc','da_dong') NOT NULL DEFAULT 'cho',
   `bat_dau_luc` DATETIME DEFAULT NULL,
   `ket_thuc_luc` DATETIME DEFAULT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

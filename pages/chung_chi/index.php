@@ -51,7 +51,7 @@ include __DIR__ . '/../../includes/header.php';
 <?php elseif ($cert['trang_thai'] === 'thu_hoi'): ?>
   <div class="alert alert-error">Chứng chỉ mã <code><?= e($cert['ma_chung_chi']) ?></code> hiện đang ở trạng thái bị thu hồi bởi quản trị viên.</div>
 <?php else: ?>
-  <div id="certificatePrintable" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#f8fafc;border:8px double #fbbf24;border-radius:18px;padding:48px 42px;text-align:center;box-shadow:var(--shadow-md);max-width:920px;margin:0 auto;">
+  <div id="certificatePrintable" style="background:#1e1f22;color:#f2f3f5;border:6px double #f0b232;border-radius:8px;padding:clamp(20px,5vw,48px) clamp(14px,4vw,42px);text-align:center;max-width:920px;margin:0 auto;">
     <div style="display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:800;color:#38bdf8;margin-bottom:10px;">
       <i class="fa-solid fa-diagram-project"></i> ALGOQUEST ACADEMY
     </div>

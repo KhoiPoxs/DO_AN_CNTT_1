@@ -15,7 +15,10 @@ $successMsg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf();
     $res = dang_ky_tai_khoan($pdo, $_POST);
-    if ($res['ok']) {
+    if ($res['ok'] && !empty($res['need_verify'])) {
+        set_flash(!empty($res['smtp_missing']) || strpos($res['message'], 'chưa gửi được') !== false ? 'warning' : 'success', $res['message']);
+        redirect('verify_email.php?email=' . urlencode((string) $res['email']));
+    } elseif ($res['ok']) {
         $successMsg = $res['message'];
     } else {
         $errorMsg = $res['message'];
@@ -26,7 +29,7 @@ $pageTitle = 'Đăng ký tài khoản – AlgoQuest';
 $isMinimalLayout = true;
 include __DIR__ . '/includes/header.php';
 ?>
-<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at top left, rgba(99,102,241,0.16), transparent 45%), var(--bg-body);">
+<div class="auth-wrap">
   <div class="aq-card" style="width:100%;max-width:480px;padding:30px;">
     <div style="text-align:center;margin-bottom:22px;">
       <a href="<?= e(url('index.php')) ?>" style="display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:800;color:var(--text-primary);">
@@ -78,7 +81,7 @@ include __DIR__ . '/includes/header.php';
         </label>
       </div>
 
-      <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">
+      <button type="submit" class="btn btn-success" style="width:100%;padding:11px;" data-loading-text="Đang tạo tài khoản & gửi mã..." data-loading-overlay="Đang đăng ký và gửi mã OTP xác thực..." data-loading-immediate="1">
         <i class="fa-solid fa-user-plus"></i> Đăng ký tài khoản
       </button>
     </form>

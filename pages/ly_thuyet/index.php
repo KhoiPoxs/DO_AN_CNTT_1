@@ -75,7 +75,7 @@ include __DIR__ . '/../../includes/header.php';
           <span style="font-size:12.5px;color:var(--text-muted);white-space:nowrap;"><?= $ch['so_bai_da_hoc'] ?>/<?= $ch['tong_bai_hoc'] ?> bài</span>
         </div>
       </div>
-      <div>
+      <div class="journey-node-action">
         <?php if (!$locked): ?>
           <a href="<?= e(url('pages/ly_thuyet/chuong.php?id=' . (int) $ch['id'])) ?>" class="btn btn-primary">
             Vào học <i class="fa-solid fa-arrow-right"></i>

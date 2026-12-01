@@ -3,11 +3,13 @@
  * Các hàm tiện ích dùng chung toàn hệ thống AlgoQuest.
  */
 
+/** Mã hóa ký tự đặc biệt sang HTML entities để phòng chống tấn công XSS khi xuất dữ liệu ra giao diện. */
 function e(?string $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Trả về phản hồi JSON chuẩn UTF-8 kèm mã trạng thái HTTP và kết thúc script. */
 function json_response(array $payload, int $statusCode = 200): never
 {
     http_response_code($statusCode);
@@ -16,6 +18,7 @@ function json_response(array $payload, int $statusCode = 200): never
     exit;
 }
 
+/** Chuyển hướng trình duyệt tới đường dẫn nội bộ hoặc URL chỉ định rồi dừng thực thi. */
 function redirect(string $path): never
 {
     $target = str_starts_with($path, 'http') ? $path : url($path);
@@ -23,6 +26,7 @@ function redirect(string $path): never
     exit;
 }
 
+/** Lưu thông báo tạm thời (flash message) vào Session để hiển thị một lần sau khi chuyển trang. */
 function set_flash(string $type, string $message): void
 {
     $_SESSION['flash_messages'][] = [
@@ -31,6 +35,7 @@ function set_flash(string $type, string $message): void
     ];
 }
 
+/** Lấy và xóa toàn bộ thông báo tạm thời (flash messages) khỏi Session. */
 function get_flashes(): array
 {
     $flashes = $_SESSION['flash_messages'] ?? [];
@@ -38,11 +43,13 @@ function get_flashes(): array
     return $flashes;
 }
 
+/** Lấy địa chỉ IP của máy khách gửi yêu cầu HTTP. */
 function get_client_ip(): string
 {
     return $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
 }
 
+/** Phân tích User-Agent để tạo nhãn tên trình duyệt và hệ điều hành thân thiện (VD: Chrome trên Windows). */
 function get_device_label(): string
 {
     $ua = $_SERVER['HTTP_USER_AGENT'] ?? 'Trình duyệt không xác định';
@@ -62,6 +69,7 @@ function get_device_label(): string
     return "$browser trên $os";
 }
 
+/** Ghi nhật ký hoạt động hoặc cảnh báo bảo mật vào bảng nhat_ky_hoat_dong. */
 function ghi_nhat_ky(PDO $pdo, ?int $userId, string $hanhDong, ?string $doiTuong = null, ?int $doiTuongId = null, ?string $moTa = null, string $mucDo = 'info'): void
 {
     try {
@@ -84,6 +92,7 @@ function ghi_nhat_ky(PDO $pdo, ?int $userId, string $hanhDong, ?string $doiTuong
     }
 }
 
+/** Tạo thông báo mới cho người dùng và lưu vào bảng thong_bao. */
 function tao_thong_bao(PDO $pdo, int $userId, string $loai, string $tieuDe, string $noiDung, ?string $duongDan = null): void
 {
     try {
@@ -97,6 +106,7 @@ function tao_thong_bao(PDO $pdo, int $userId, string $loai, string $tieuDe, stri
     }
 }
 
+/** Tính cấp độ, danh hiệu, tiến độ % và mốc XP kế tiếp dựa trên tổng XP hiện có. */
 function tinh_cap_do_tu_xp(int $xp): array
 {
     $level = (int) floor(sqrt(max(0, $xp) / 50)) + 1;
@@ -124,6 +134,7 @@ function tinh_cap_do_tu_xp(int $xp): array
     ];
 }
 
+/** Chuyển đổi mốc thời gian datetime sang chuỗi tương đối tiếng Việt (VD: 5 phút trước). */
 function thoi_gian_tuong_doi(?string $datetime): string
 {
     if (!$datetime) return 'Chưa có';
@@ -137,6 +148,7 @@ function thoi_gian_tuong_doi(?string $datetime): string
     return date('d/m/Y', $ts);
 }
 
+/** Đọc giá trị cấu hình động từ bảng cau_hinh_he_thong (có bộ nhớ đệm theo request). */
 function get_cau_hinh(PDO $pdo, string $key, string $default = ''): string
 {
     static $cache = [];
@@ -152,4 +164,17 @@ function get_cau_hinh(PDO $pdo, string $key, string $default = ''): string
         $cache[$key] = $default;
     }
     return $cache[$key];
+}
+
+/** Trả về đường dẫn trang thực hiện tương ứng với loại mục tiêu của nhiệm vụ. */
+function aq_mission_action_url(string $loaiMucTieu): string
+{
+    return match ($loaiMucTieu) {
+        'hoc_bai' => 'pages/ly_thuyet/index.php',
+        'lam_quiz' => 'pages/tu_hoc/index.php',
+        'nhan_xp' => 'pages/tu_hoc/index.php',
+        'coding' => 'pages/thuc_hanh/index.php',
+        'thi_dau' => 'pages/phong_thi/index.php',
+        default => 'pages/tu_hoc/index.php',
+    };
 }

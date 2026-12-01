@@ -48,10 +48,10 @@ include __DIR__ . '/../../includes/header.php';
     <span class="aq-badge <?= gemini_san_sang() ? 'badge-success' : 'badge-warning' ?>">
       <?= gemini_san_sang() ? 'API Key đã sẵn sàng' : 'Chưa cấu hình GEMINI_API_KEY' ?>
     </span>
-    <form method="POST" onsubmit="return confirm('Xóa toàn bộ lịch sử trò chuyện AI?')">
+    <form method="POST" data-confirm="Xóa toàn bộ lịch sử trò chuyện AI?">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="clear_history">
-      <button type="submit" class="btn btn-sm btn-outline"><i class="fa-solid fa-trash"></i> Xóa lịch sử</button>
+      <button type="submit" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i> Xóa lịch sử</button>
     </form>
   </div>
 </div>
@@ -65,7 +65,7 @@ include __DIR__ . '/../../includes/header.php';
   </div>
 <?php endif; ?>
 
-<div class="grid-3" style="grid-template-columns:1fr 2.2fr;gap:18px;align-items:start;">
+<div class="split-aside">
   <!-- Ngữ cảnh & Gợi ý nhanh -->
   <div class="aq-card">
     <h3 class="aq-card-title" style="margin-bottom:12px;"><i class="fa-solid fa-sliders" style="color:var(--accent-primary);"></i> Ngữ cảnh học tập</h3>
@@ -95,7 +95,7 @@ include __DIR__ . '/../../includes/header.php';
   </div>
 
   <!-- Khung trò chuyện chính -->
-  <div class="aq-card" style="display:flex;flex-direction:column;height:600px;padding:0;overflow:hidden;">
+  <div class="aq-card" style="display:flex;flex-direction:column;height:clamp(380px, 68vh, 600px);padding:0;overflow:hidden;">
     <div id="aiPageChatBox" style="flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;">
       <?php if (!$history): ?>
         <div class="ai-msg assistant">Xin chào <?= e($currentUser['ho_ten']) ?>! Bạn có thể chọn chương ở cột trái, dán mã nguồn cần sửa lỗi và đặt câu hỏi ngay tại đây.</div>
@@ -114,6 +114,7 @@ include __DIR__ . '/../../includes/header.php';
 </div>
 
 <script>
+/** Điền nhanh câu hỏi gợi ý vào ô nhập và đưa con trỏ vào ô chat AI. */
 function fillAiPrompt(text) {
   const inp = document.getElementById('aiPageInput');
   if (inp) { inp.value = text; inp.focus(); }
@@ -126,6 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const sendBtn = document.getElementById('aiPageSendBtn');
   if (box) box.scrollTop = box.scrollHeight;
 
+  /** Thêm một bong bóng tin nhắn (người dùng hoặc trợ lý AI) vào khung chat và cuộn xuống cuối. */
   function addBubble(role, text) {
     const d = document.createElement('div');
     d.className = 'ai-msg ' + role;

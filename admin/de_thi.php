@@ -80,10 +80,10 @@ include __DIR__ . '/../includes/header.php';
                   <form method="POST"><?= csrf_field() ?><input type="hidden" name="action" value="approve"><input type="hidden" name="de_thi_id" value="<?= (int) $ex['id'] ?>"><button class="btn btn-sm btn-success">Duyệt</button></form>
                 <?php endif; ?>
                 <?php if ($ex['trang_thai_duyet'] === 'cho_duyet'): ?>
-                  <form method="POST"><?= csrf_field() ?><input type="hidden" name="action" value="reject"><input type="hidden" name="de_thi_id" value="<?= (int) $ex['id'] ?>"><button class="btn btn-sm btn-warning">Từ chối</button></form>
+                  <form method="POST"><?= csrf_field() ?><input type="hidden" name="action" value="reject"><input type="hidden" name="de_thi_id" value="<?= (int) $ex['id'] ?>"><button class="btn btn-sm btn-danger">Từ chối</button></form>
                 <?php endif; ?>
                 <form method="POST"><?= csrf_field() ?><input type="hidden" name="action" value="toggle_public"><input type="hidden" name="de_thi_id" value="<?= (int) $ex['id'] ?>"><button class="btn btn-sm btn-outline"><?= (int) $ex['che_do_cong_khai'] ? 'Ẩn' : 'Công khai' ?></button></form>
-                <form method="POST" onsubmit="return confirm('Xóa đề thi này?')"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="de_thi_id" value="<?= (int) $ex['id'] ?>"><button class="btn btn-sm btn-danger">Xóa</button></form>
+                <form method="POST" data-confirm="Xóa đề thi này?"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="de_thi_id" value="<?= (int) $ex['id'] ?>"><button class="btn btn-sm btn-danger">Xóa</button></form>
               </div>
             </td>
           </tr>

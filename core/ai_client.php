@@ -7,11 +7,13 @@
 require_once __DIR__ . '/../config/ai.php';
 require_once __DIR__ . '/functions.php';
 
+/** Kiểm tra Gemini API Key và tên model đã được cấu hình hợp lệ hay chưa. */
 function gemini_san_sang(): bool
 {
     return GEMINI_API_KEY !== '' && GEMINI_API_KEY !== 'YOUR_GEMINI_API_KEY' && GEMINI_MODEL !== '';
 }
 
+/** Kiểm tra số lượt hỏi AI trong ngày của học viên so với giới hạn cấu hình hệ thống. */
 function kiem_tra_gioi_han_ai(PDO $pdo, int $userId): array
 {
     $limit = (int) get_cau_hinh($pdo, 'gioi_han_ai_ngay', (string) GEMINI_DAILY_LIMIT_DEFAULT);
@@ -28,6 +30,7 @@ function kiem_tra_gioi_han_ai(PDO $pdo, int $userId): array
     ];
 }
 
+/** Gửi yêu cầu POST tới Google Gemini API (kèm system instruction và lịch sử hội thoại) và trả về nội dung phản hồi. */
 function goi_gemini_api(string $systemInstruction, array $contents, float $temperature = 0.4, int $maxTokens = 2048): array
 {
     if (!gemini_san_sang()) {

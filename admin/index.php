@@ -93,8 +93,8 @@ document.addEventListener('DOMContentLoaded', () => {
       datasets: [{
         label: 'Tài khoản đăng ký mới',
         data: <?= json_encode(array_map('intval', array_column($growth, 'so_luong'))) ?>,
-        borderColor: '#0ea5e9',
-        backgroundColor: 'rgba(14,165,233,0.18)',
+        borderColor: '#5865f2',
+        backgroundColor: 'rgba(88,101,242,0.2)',
         fill: true,
         tension: 0.35
       }]

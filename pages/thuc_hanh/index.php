@@ -78,7 +78,7 @@ include __DIR__ . '/../../includes/header.php';
 <?php if (!$problem): ?>
   <div class="aq-card" style="margin-bottom:20px;">
     <h2 class="aq-card-title" style="margin-bottom:14px;">Chọn nhóm kiến thức cần thực hành (Nhận bài ngẫu nhiên)</h2>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;">
+    <div class="auto-grid">
       <?php foreach ($groups as $g): ?>
         <a href="<?= e(url('pages/thuc_hanh/index.php?nhom=' . urlencode($g))) ?>" class="aq-card aq-card-hover" style="text-align:center;padding:18px 12px;background:var(--bg-elevated);color:var(--text-primary);">
           <i class="fa-solid fa-code" style="font-size:20px;color:var(--accent-primary);margin-bottom:8px;"></i>
@@ -112,7 +112,7 @@ include __DIR__ . '/../../includes/header.php';
 <?php else:
     $examples = json_decode((string) $problem['vi_du_json'], true) ?: [];
 ?>
-  <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:18px;align-items:start;">
+  <div class="split-even-wide">
     <!-- Đề bài bên trái -->
     <div class="aq-card">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -239,7 +239,7 @@ include __DIR__ . '/../../includes/header.php';
         }
 
         const testsHtml = (res.tests || []).map((t, i) => `
-          <div style="padding:8px 10px;border-radius:8px;background:var(--bg-elevated);border:1px solid ${t.pass ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.4)'};margin-bottom:6px;font-size:13px;">
+          <div style="padding:8px 10px;border-radius:6px;background:var(--bg-elevated);border:1px solid ${t.pass ? 'var(--accent-success)' : 'var(--accent-danger)'};margin-bottom:6px;font-size:13px;">
             <div style="display:flex;justify-content:space-between;">
               <strong>Test Case #${i + 1}</strong>
               <span class="aq-badge ${t.pass ? 'badge-success' : 'badge-danger'}">${t.pass ? 'PASS' : 'FAIL'} (${t.time_ms} ms)</span>
@@ -252,7 +252,7 @@ include __DIR__ . '/../../includes/header.php';
           <h3 class="aq-card-title" style="margin-bottom:10px;">Kết quả chấm bài: ${res.so_test_dat}/${res.tong_test} Test Case &bull; Điểm: ${res.diem_so}/100</h3>
           ${res.runner_warning ? `<div class="alert alert-warning">${res.runner_warning}</div>` : ''}
           ${testsHtml}
-          ${res.ai_feedback ? `<div style="margin-top:12px;padding:12px;border-radius:10px;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.35);">
+          ${res.ai_feedback ? `<div style="margin-top:12px;padding:12px;border-radius:6px;background:var(--bg-elevated);border-left:4px solid var(--accent-purple);">
             <strong><i class="fa-solid fa-robot"></i> Nhận xét của Gemini AI:</strong>
             <div style="margin-top:6px;white-space:pre-wrap;font-size:13.5px;">${res.ai_feedback}</div>
           </div>` : ''}

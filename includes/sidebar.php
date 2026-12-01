@@ -4,6 +4,7 @@
  */
 $reqUri = $_SERVER['REQUEST_URI'] ?? '';
 $activeKey = $activeNav ?? '';
+/** Kết xuất một liên kết điều hướng trên Sidebar và đánh dấu trạng thái active nếu khớp trang hiện tại. */
 $navItem = static function (string $key, string $href, string $icon, string $label) use ($activeKey, $reqUri): void {
     $isActive = $activeKey !== '' ? ($activeKey === $key) : str_contains($reqUri, $href);
     echo '<a class="nav-link-item ' . ($isActive ? 'active' : '') . '" href="' . e(url($href)) . '">';
@@ -52,7 +53,7 @@ $navItem = static function (string $key, string $href, string $icon, string $lab
       $navItem('ho_so', 'pages/cai_dat/ho_so.php', 'fa-solid fa-user', 'Hồ sơ cá nhân');
       $navItem('cai_dat', 'pages/cai_dat/index.php', 'fa-solid fa-gear', 'Cài đặt tài khoản');
       ?>
-      <a class="nav-link-item" href="<?= e(url('logout.php')) ?>" style="color:var(--accent-danger);">
+      <a class="nav-link-item" href="<?= e(url('logout.php')) ?>" data-confirm-logout="1" style="color:var(--accent-danger);">
         <i class="fa-solid fa-right-from-bracket"></i><span>Đăng xuất</span>
       </a>
     <?php else: ?>

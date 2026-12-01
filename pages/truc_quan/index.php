@@ -24,11 +24,11 @@ include __DIR__ . '/../../includes/header.php';
       <label style="font-size:13px;color:var(--text-secondary);">Tốc độ:
         <input type="range" id="vizSpeed" min="1" max="10" value="6" style="vertical-align:middle;">
       </label>
-      <button type="button" class="btn btn-sm btn-primary" id="vizStartBtn"><i class="fa-solid fa-play"></i> Bắt đầu</button>
+      <button type="button" class="btn btn-sm btn-success" id="vizStartBtn"><i class="fa-solid fa-play"></i> Bắt đầu</button>
       <button type="button" class="btn btn-sm btn-warning" id="vizPauseBtn"><i class="fa-solid fa-pause"></i> Tạm dừng</button>
       <button type="button" class="btn btn-sm btn-success" id="vizResumeBtn"><i class="fa-solid fa-play"></i> Tiếp tục</button>
       <button type="button" class="btn btn-sm btn-outline" id="vizStepBtn"><i class="fa-solid fa-forward-step"></i> Từng bước</button>
-      <button type="button" class="btn btn-sm btn-outline" id="vizResetBtn"><i class="fa-solid fa-rotate-right"></i> Làm mới</button>
+      <button type="button" class="btn btn-sm btn-danger" id="vizResetBtn"><i class="fa-solid fa-rotate-right"></i> Làm mới</button>
     </div>
   </div>
 
@@ -72,37 +72,37 @@ include __DIR__ . '/../../includes/header.php';
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <input type="number" id="arrVal" class="form-control" style="width:110px;" value="99" placeholder="Giá trị">
         <input type="number" id="arrIdx" class="form-control" style="width:110px;" value="2" placeholder="Chỉ số">
-        <button type="button" class="btn btn-sm btn-primary" id="arrInsertBtn">Thêm phần tử</button>
+        <button type="button" class="btn btn-sm btn-success" id="arrInsertBtn">Thêm phần tử</button>
         <button type="button" class="btn btn-sm btn-danger" id="arrDeleteBtn">Xóa vị trí</button>
         <button type="button" class="btn btn-sm btn-warning" id="arrUpdateBtn">Cập nhật</button>
-        <button type="button" class="btn btn-sm btn-outline" id="arrSearchBtn">Tìm kiếm</button>
+        <button type="button" class="btn btn-sm btn-primary" id="arrSearchBtn">Tìm kiếm</button>
       </div>
     </div>
 
     <div class="viz-panel-controls" data-group="stack" style="display:none;">
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <input type="number" id="stkVal" class="form-control" style="width:120px;" value="55">
-        <button type="button" class="btn btn-sm btn-primary" id="stkPushBtn">Push</button>
+        <button type="button" class="btn btn-sm btn-success" id="stkPushBtn">Push</button>
         <button type="button" class="btn btn-sm btn-danger" id="stkPopBtn">Pop</button>
-        <button type="button" class="btn btn-sm btn-outline" id="stkPeekBtn">Peek</button>
+        <button type="button" class="btn btn-sm btn-primary" id="stkPeekBtn">Peek</button>
       </div>
     </div>
 
     <div class="viz-panel-controls" data-group="queue" style="display:none;">
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <input type="number" id="queVal" class="form-control" style="width:120px;" value="64">
-        <button type="button" class="btn btn-sm btn-primary" id="queEnqBtn">Enqueue</button>
+        <button type="button" class="btn btn-sm btn-success" id="queEnqBtn">Enqueue</button>
         <button type="button" class="btn btn-sm btn-danger" id="queDeqBtn">Dequeue</button>
-        <button type="button" class="btn btn-sm btn-outline" id="queFrontBtn">Front</button>
+        <button type="button" class="btn btn-sm btn-primary" id="queFrontBtn">Front</button>
       </div>
     </div>
 
     <div class="viz-panel-controls" data-group="linked_list" style="display:none;">
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <input type="number" id="llVal" class="form-control" style="width:120px;" value="75">
-        <button type="button" class="btn btn-sm btn-primary" id="llAddBtn">Thêm node</button>
+        <button type="button" class="btn btn-sm btn-success" id="llAddBtn">Thêm node</button>
         <button type="button" class="btn btn-sm btn-danger" id="llDelBtn">Xóa node</button>
-        <button type="button" class="btn btn-sm btn-outline" id="llSearchBtn">Tìm node</button>
+        <button type="button" class="btn btn-sm btn-primary" id="llSearchBtn">Tìm node</button>
         <button type="button" class="btn btn-sm btn-warning" id="llReverseBtn">Đảo liên kết</button>
       </div>
     </div>
@@ -110,12 +110,12 @@ include __DIR__ . '/../../includes/header.php';
     <div class="viz-panel-controls" data-group="tree" style="display:none;">
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <input type="number" id="bstVal" class="form-control" style="width:110px;" value="45">
-        <button type="button" class="btn btn-sm btn-primary" id="bstInsertBtn">Thêm BST</button>
+        <button type="button" class="btn btn-sm btn-success" id="bstInsertBtn">Thêm BST</button>
         <button type="button" class="btn btn-sm btn-danger" id="bstDeleteBtn">Xóa BST</button>
-        <button type="button" class="btn btn-sm btn-outline" id="bstSearchBtn">Tìm BST</button>
-        <button type="button" class="btn btn-sm btn-success" id="bst_preorder">Preorder</button>
-        <button type="button" class="btn btn-sm btn-success" id="bst_inorder">Inorder</button>
-        <button type="button" class="btn btn-sm btn-success" id="bst_postorder">Postorder</button>
+        <button type="button" class="btn btn-sm btn-primary" id="bstSearchBtn">Tìm BST</button>
+        <button type="button" class="btn btn-sm btn-outline" id="bst_preorder">Preorder</button>
+        <button type="button" class="btn btn-sm btn-outline" id="bst_inorder">Inorder</button>
+        <button type="button" class="btn btn-sm btn-outline" id="bst_postorder">Postorder</button>
       </div>
     </div>
 
@@ -132,11 +132,11 @@ include __DIR__ . '/../../includes/header.php';
             <option value="3">D</option><option value="4">E</option><option value="5">F</option>
           </select>
         </label>
-        <button type="button" class="btn btn-sm btn-outline" id="graphAddNodeBtn">+ Thêm đỉnh</button>
+        <button type="button" class="btn btn-sm btn-success" id="graphAddNodeBtn">+ Thêm đỉnh</button>
         <input type="number" id="edgeU" class="form-control" style="width:70px;" value="0" min="0" title="Đỉnh U (0=A, 1=B...)">
         <input type="number" id="edgeV" class="form-control" style="width:70px;" value="5" min="0" title="Đỉnh V">
         <input type="number" id="edgeW" class="form-control" style="width:75px;" value="6" min="1" title="Trọng số">
-        <button type="button" class="btn btn-sm btn-outline" id="graphAddEdgeBtn">+ Nối cạnh</button>
+        <button type="button" class="btn btn-sm btn-success" id="graphAddEdgeBtn">+ Nối cạnh</button>
       </div>
     </div>
   </div>
@@ -145,7 +145,7 @@ include __DIR__ . '/../../includes/header.php';
   <div class="viz-stage" id="vizStage"></div>
 
   <!-- Trạng thái & Giải thích từng bước -->
-  <div style="margin-top:12px;padding:12px 16px;border-radius:10px;background:rgba(14,165,233,0.1);border:1px solid rgba(14,165,233,0.3);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+  <div style="margin-top:12px;padding:10px 14px;border-radius:4px;background:var(--bg-elevated);border-left:4px solid var(--accent-primary);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
     <div><strong>Trạng thái hiện tại:</strong> <span id="vizStepMsg">Sẵn sàng</span></div>
     <span class="aq-badge badge-info" id="vizStepCounter">Bước 1 / 1</span>
   </div>

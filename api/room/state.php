@@ -1,8 +1,10 @@
 <?php
 require_once __DIR__ . '/../../core/permission.php';
+require_once __DIR__ . '/_helper.php';
 
 $user = require_login(true);
 $pdo = get_db();
+$uid = (int) $user['id'];
 $roomId = (int) ($_GET['room_id'] ?? 0);
 
 $stmt = $pdo->prepare('SELECT *, UNIX_TIMESTAMP(ket_thuc_luc) AS end_ts, UNIX_TIMESTAMP(NOW()) AS now_ts FROM phong_thi WHERE id = ? LIMIT 1');
@@ -22,38 +24,47 @@ if ($room['trang_thai'] === 'dang_thi' && $room['end_ts']) {
     }
 }
 
-$pStmt = $pdo->prepare('
-    SELECT tv.*, nd.ho_ten, nd.anh_dai_dien, nd.cap_do
-    FROM thanh_vien_phong tv
-    INNER JOIN nguoi_dung nd ON nd.id = tv.nguoi_dung_id
-    WHERE tv.phong_thi_id = ?
-    ORDER BY tv.diem_so DESC, tv.thoi_gian_hoan_thanh_giay ASC, tv.tham_gia_luc ASC
-');
-$pStmt->execute([$roomId]);
-$players = $pStmt->fetchAll();
+$players = aq_room_lay_va_cap_nhat_hang($pdo, $roomId, false);
 
-// Cập nhật thứ hạng nếu phòng đã kết thúc hoặc tất cả đã nộp
+// Kiểm tra người dùng hiện tại còn là thành viên phòng không (tránh bị đuổi mà vẫn ngồi trong phòng)
+$isMember = false;
 $allSubmitted = count($players) > 0;
 foreach ($players as $p) {
-    if (!(int) $p['da_nop_bai']) $allSubmitted = false;
+    if ((int) $p['nguoi_dung_id'] === $uid) {
+        $isMember = true;
+    }
+    if (!(int) $p['da_nop_bai']) {
+        $allSubmitted = false;
+    }
 }
-if (($room['trang_thai'] === 'ket_thuc' || ($room['trang_thai'] === 'dang_thi' && $allSubmitted))) {
-    if ($allSubmitted && $room['trang_thai'] === 'dang_thi') {
-        $pdo->prepare('UPDATE phong_thi SET trang_thai = "ket_thuc" WHERE id = ?')->execute([$roomId]);
-        $room['trang_thai'] = 'ket_thuc';
-    }
-    $updRank = $pdo->prepare('UPDATE thanh_vien_phong SET thu_hang = ? WHERE id = ?');
-    foreach ($players as $idx => &$p) {
-        $p['thu_hang'] = $idx + 1;
-        $updRank->execute([$idx + 1, (int) $p['id']]);
-    }
-    unset($p);
+
+if (!$isMember) {
+    json_response([
+        'ok' => true,
+        'kicked' => true,
+        'room' => [
+            'id' => (int) $room['id'],
+            'trang_thai' => $room['trang_thai'],
+            'seconds_left' => $secondsLeft,
+        ],
+        'players' => [],
+    ]);
+}
+
+if ($room['trang_thai'] === 'dang_thi' && $allSubmitted) {
+    $pdo->prepare('UPDATE phong_thi SET trang_thai = "ket_thuc", ket_thuc_luc = NOW() WHERE id = ?')->execute([$roomId]);
+    $room['trang_thai'] = 'ket_thuc';
+    $players = aq_room_lay_va_cap_nhat_hang($pdo, $roomId, true);
+} elseif ($room['trang_thai'] === 'ket_thuc') {
+    $players = aq_room_lay_va_cap_nhat_hang($pdo, $roomId, true);
 }
 
 json_response([
     'ok' => true,
+    'kicked' => false,
     'room' => [
         'id' => (int) $room['id'],
+        'chu_phong_id' => (int) $room['chu_phong_id'],
         'trang_thai' => $room['trang_thai'],
         'seconds_left' => $secondsLeft,
     ],

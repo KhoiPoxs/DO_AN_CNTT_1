@@ -179,15 +179,18 @@ while (!pq.empty()) {
   ];
 
   // ---------------- BST HELPERS ----------------
+  /** Chèn một giá trị mới vào cây tìm kiếm nhị phân (BST) và trả về nút gốc. */
   function bstInsert(node, val) {
     if (!node) return { val, left: null, right: null };
     if (val < node.val) node.left = bstInsert(node.left, val);
     else if (val > node.val) node.right = bstInsert(node.right, val);
     return node;
   }
+  /** Sao chép sâu cấu trúc cây BST để lưu trạng thái bất biến cho từng bước mô phỏng. */
   function bstClone(node) {
     return node ? { val: node.val, left: bstClone(node.left), right: bstClone(node.right) } : null;
   }
+  /** Xóa một nút có giá trị cho trước khỏi cây BST (xử lý đủ 0, 1 hoặc 2 cây con). */
   function bstDelete(node, val) {
     if (!node) return null;
     if (val < node.val) node.left = bstDelete(node.left, val);
@@ -202,6 +205,7 @@ while (!pq.empty()) {
     }
     return node;
   }
+  /** Khôi phục cây BST về bộ dữ liệu mẫu mặc định ban đầu. */
   function resetBstDefault() {
     bstRoot = null;
     [50, 30, 70, 20, 40, 60, 80].forEach(v => { bstRoot = bstInsert(bstRoot, v); });
@@ -209,12 +213,14 @@ while (!pq.empty()) {
   resetBstDefault();
 
   // ---------------- STEP GENERATORS ----------------
+  /** Phân tích chuỗi số người dùng nhập từ ô input thành mảng số hợp lệ (tối đa 14 phần tử). */
   function parseInputArray() {
     const raw = (document.getElementById('vizArrayInput')?.value || '').trim();
     const nums = raw.split(/[\s,]+/).map(Number).filter(n => !Number.isNaN(n));
     return nums.length >= 2 ? nums.slice(0, 14) : [34, 12, 48, 22, 9, 41, 18];
   }
 
+  /** Sinh danh sách các bước trạng thái chi tiết cho 5 thuật toán sắp xếp (Bubble, Selection, Insertion, Merge, Quick). */
   function buildSortingSteps(algo) {
     const a = parseInputArray();
     const n = a.length;
@@ -271,6 +277,7 @@ while (!pq.empty()) {
       }
       out.push({ type: 'bars', arr: [...a], cmp: [], swp: [], sorted: Array.from({ length: n }, (_, i) => i), pivot: -1, msg: 'Hoàn tất Insertion Sort!' });
     } else if (algo === 'merge') {
+      /** Đệ quy chia mảng và trộn hai nửa đã sắp xếp cho Merge Sort. */
       function ms(l, r) {
         if (l >= r) return;
         const m = Math.floor((l + r) / 2);
@@ -292,6 +299,7 @@ while (!pq.empty()) {
       out.push({ type: 'bars', arr: [...a], cmp: [], swp: [], sorted: Array.from({ length: n }, (_, i) => i), pivot: -1, msg: 'Hoàn tất Merge Sort!' });
     } else if (algo === 'quick') {
       const fixed = new Set();
+      /** Đệ quy phân hoạch theo phần tử chốt (Pivot) và ghi nhận từng bước Quick Sort. */
       function qs(l, r) {
         if (l > r) return;
         if (l === r) { fixed.add(l); return; }
@@ -320,6 +328,7 @@ while (!pq.empty()) {
     return out;
   }
 
+  /** Sinh từng bước mô phỏng cho thuật toán tìm kiếm tuần tự (Linear Search) hoặc nhị phân (Binary Search). */
   function buildSearchSteps(algo) {
     let a = parseInputArray();
     const target = Number(document.getElementById('vizSearchTarget')?.value || a[Math.floor(a.length / 2)]);
@@ -355,9 +364,11 @@ while (!pq.empty()) {
     return out;
   }
 
+  /** Sinh từng bước duyệt cây BST theo thứ tự Preorder, Inorder hoặc Postorder. */
   function buildBstTraversalSteps(mode) {
     const out = [];
     const visited = [];
+    /** Hàm đệ quy duyệt cây BST và ghi lại thứ tự thăm nút theo chế độ đang chọn. */
     function traverse(node) {
       if (!node) return;
       if (mode === 'preorder') {
@@ -381,6 +392,7 @@ while (!pq.empty()) {
     return out;
   }
 
+  /** Sinh chuỗi bước mô phỏng cho các thuật toán đồ thị BFS, DFS và đường đi ngắn nhất Dijkstra. */
   function buildGraphAlgoSteps(mode, startId = 0) {
     const n = graphNodes.length;
     const adj = Array.from({ length: n }, () => []);
@@ -412,6 +424,7 @@ while (!pq.empty()) {
     } else if (mode === 'dfs') {
       const vis = new Set();
       const order = [];
+      /** Hàm đệ quy duyệt sâu (DFS) trên đồ thị từ đỉnh u. */
       function dfs(u) {
         vis.add(u);
         order.push(graphNodes[u].label);
@@ -448,6 +461,7 @@ while (!pq.empty()) {
   }
 
   // ---------------- RENDERER ----------------
+  /** Kết xuất giao diện trực quan hóa cho một bước (step) lên sân khấu dựa theo loại cấu trúc dữ liệu. */
   function renderStep(step) {
     const stage = document.getElementById('vizStage');
     const msgEl = document.getElementById('vizStepMsg');
@@ -479,7 +493,7 @@ while (!pq.empty()) {
     } else if (step.type === 'stack') {
       stage.innerHTML = `<div style="text-align:center;">
         <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">TOP &darr;</div>
-        <div class="viz-stack-box">${step.arr.map((v, idx) => `<div class="viz-stack-item" style="${idx === step.arr.length - 1 && step.highlightTop ? 'box-shadow:0 0 14px #fbbf24;border:2px solid #fbbf24;' : ''}">${v}</div>`).join('')}</div>
+        <div class="viz-stack-box">${step.arr.map((v, idx) => `<div class="viz-stack-item" style="${idx === step.arr.length - 1 && step.highlightTop ? 'border:2px solid var(--accent-warning);' : ''}">${v}</div>`).join('')}</div>
       </div>`;
     } else if (step.type === 'queue') {
       stage.innerHTML = `<div style="text-align:center;width:100%;">
@@ -509,6 +523,7 @@ while (!pq.empty()) {
     }
   }
 
+  /** Tính tọa độ và vẽ cây tìm kiếm nhị phân (BST) bằng SVG kèm màu trạng thái nút. */
   function renderBstSvg(stage, step) {
     if (!step.root) {
       stage.innerHTML = '<div style="color:var(--text-muted);">Cây BST đang rỗng. Hãy thêm node!</div>';
@@ -516,6 +531,7 @@ while (!pq.empty()) {
     }
     const nodes = [];
     const lines = [];
+    /** Tính đệ quy tọa độ (x, y) cho từng nút và cạnh nối trong sơ đồ SVG cây BST. */
     function layout(node, x, y, dx) {
       if (!node) return;
       nodes.push({ val: node.val, x, y });
@@ -534,7 +550,7 @@ while (!pq.empty()) {
       ${nodes.map(nd => {
         const isHl = step.highlight === nd.val;
         const isVis = step.visited?.includes(nd.val);
-        const fill = isHl ? '#f59e0b' : (isVis ? '#10b981' : '#0ea5e9');
+        const fill = isHl ? '#f0b232' : (isVis ? '#23a55a' : '#5865f2');
         return `<g>
           <circle cx="${nd.x}" cy="${nd.y}" r="21" fill="${fill}" stroke="#fff" stroke-width="2" />
           <text x="${nd.x}" y="${nd.y + 5}" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">${nd.val}</text>
@@ -543,6 +559,7 @@ while (!pq.empty()) {
     </svg>`;
   }
 
+  /** Vẽ đồ thị đỉnh, cạnh có trọng số và bảng khoảng cách dist[] của Dijkstra bằng SVG. */
   function renderGraphSvg(stage, step) {
     const distBadges = step.dist
       ? `<div style="position:absolute;bottom:10px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
@@ -563,7 +580,7 @@ while (!pq.empty()) {
       ${graphNodes.map(nd => {
         const isAct = step.active === nd.id;
         const isVis = step.visited?.includes(nd.id);
-        const fill = isAct ? '#f59e0b' : (isVis ? '#10b981' : '#6366f1');
+        const fill = isAct ? '#f0b232' : (isVis ? '#23a55a' : '#5865f2');
         return `<g>
           <circle cx="${nd.x}" cy="${nd.y}" r="22" fill="${fill}" stroke="#fff" stroke-width="2" />
           <text x="${nd.x}" y="${nd.y + 5}" text-anchor="middle" fill="#fff" font-weight="800" font-size="14">${nd.label}</text>
@@ -573,15 +590,18 @@ while (!pq.empty()) {
   }
 
   // ---------------- PLAYER CONTROLS ----------------
+  /** Dừng bộ đếm thời gian phát tự động mô phỏng từng bước. */
   function stopTimer() {
     if (timer) { clearInterval(timer); timer = null; }
   }
 
+  /** Quy đổi giá trị thanh trượt tốc độ thành khoảng trễ (ms) giữa các bước. */
   function getDelay() {
     const speed = Number(document.getElementById('vizSpeed')?.value || 5);
     return Math.max(80, 1100 - speed * 100);
   }
 
+  /** Bắt đầu phát tuần tự các bước trực quan hóa theo tốc độ hiện tại. */
   function play() {
     if (!steps.length) return;
     isPaused = false;
@@ -596,6 +616,7 @@ while (!pq.empty()) {
     }, getDelay());
   }
 
+  /** Hiển thị tiêu đề, độ phức tạp thời gian/bộ nhớ và đoạn mã mẫu của thuật toán đang chọn. */
   function setMeta(key) {
     const m = META[key] || META.bubble;
     document.getElementById('vizMetaTitle').textContent = m.title;
@@ -604,6 +625,7 @@ while (!pq.empty()) {
     document.getElementById('vizMetaCode').textContent = m.code;
   }
 
+  /** Chuyển đổi nhóm cấu trúc dữ liệu/thuật toán và khởi tạo lại bộ bước mô phỏng tương ứng. */
   function switchGroup(group) {
     stopTimer();
     currentGroup = group;
@@ -795,7 +817,7 @@ while (!pq.empty()) {
 
     // Graph actions
     document.getElementById('graphAddNodeBtn')?.addEventListener('click', () => {
-      if (graphNodes.length >= 10) return alert('Tối đa 10 đỉnh để hiển thị rõ nét.');
+      if (graphNodes.length >= 10) return AlgoQuest.alert('Tối đa 10 đỉnh để hiển thị rõ nét.');
       const id = graphNodes.length;
       const label = String.fromCharCode(65 + id);
       const angle = (id * 2.2);

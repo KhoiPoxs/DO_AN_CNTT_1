@@ -67,7 +67,7 @@ include __DIR__ . '/../includes/header.php';
           <input type="text" name="cfg[<?= e($c['khoa_cau_hinh']) ?>]" class="form-control" value="<?= e($c['gia_tri']) ?>">
         </div>
       <?php endforeach; ?>
-      <button type="submit" class="btn btn-primary">Lưu cấu hình</button>
+      <button type="submit" class="btn btn-success">Lưu cấu hình</button>
     </form>
   </div>
 
@@ -119,7 +119,7 @@ include __DIR__ . '/../includes/header.php';
               <td><?= date('d/m/Y', strtotime($cc['ngay_cap'])) ?></td>
               <td><span class="aq-badge <?= $cc['trang_thai'] === 'hop_le' ? 'badge-success' : 'badge-danger' ?>"><?= e($cc['trang_thai']) ?></span></td>
               <td>
-                <form method="POST"><?= csrf_field() ?><input type="hidden" name="action" value="toggle_cert"><input type="hidden" name="cert_id" value="<?= (int) $cc['id'] ?>"><input type="hidden" name="trang_thai" value="<?= e($cc['trang_thai']) ?>"><button class="btn btn-sm btn-warning"><?= $cc['trang_thai'] === 'hop_le' ? 'Thu hồi' : 'Khôi phục' ?></button></form>
+                <form method="POST"><?= csrf_field() ?><input type="hidden" name="action" value="toggle_cert"><input type="hidden" name="cert_id" value="<?= (int) $cc['id'] ?>"><input type="hidden" name="trang_thai" value="<?= e($cc['trang_thai']) ?>"><button class="btn btn-sm <?= $cc['trang_thai'] === 'hop_le' ? 'btn-danger' : 'btn-success' ?>"><?= $cc['trang_thai'] === 'hop_le' ? 'Thu hồi' : 'Khôi phục' ?></button></form>
               </td>
             </tr>
           <?php endforeach; ?>

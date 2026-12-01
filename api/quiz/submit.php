@@ -4,6 +4,7 @@
  */
 require_once __DIR__ . '/../../core/permission.php';
 require_once __DIR__ . '/../../core/xp_engine.php';
+require_once __DIR__ . '/_draft_helper.php';
 
 $user = require_login();
 require_csrf();
@@ -136,6 +137,10 @@ try {
     $pdo->rollBack();
     set_flash('error', 'Lỗi khi chấm bài: ' . $e->getMessage());
     redirect('pages/tu_hoc/index.php');
+}
+
+if (!empty($attempt['draft_key'])) {
+    aq_xoa_nhap_bai_lam($pdo, $uid, (string) $attempt['draft_key']);
 }
 
 kiem_tra_thanh_tich($pdo, $uid);

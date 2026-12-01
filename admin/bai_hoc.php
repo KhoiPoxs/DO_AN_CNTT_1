@@ -104,7 +104,7 @@ include __DIR__ . '/../includes/header.php';
         <div class="form-group"><label class="form-label">URL Video (nếu có)</label><input type="text" name="video_url" class="form-control" value="<?= e($editL['video_url'] ?? '') ?>"></div>
       </div>
       <div class="form-group"><label class="form-label">Mã nguồn mẫu</label><textarea name="ma_nguon_mau" class="form-control" rows="3"><?= e($editL['ma_nguon_mau'] ?? '') ?></textarea></div>
-      <button type="submit" class="btn btn-primary"><?= $editL ? 'Cập nhật bài học' : '+ Thêm bài học' ?></button>
+      <button type="submit" class="btn btn-success"><?= $editL ? 'Cập nhật bài học' : '+ Thêm bài học' ?></button>
     </form>
   </div>
 
@@ -150,7 +150,7 @@ include __DIR__ . '/../includes/header.php';
             <td>
               <div style="display:flex;gap:6px;">
                 <a href="<?= e(url('admin/bai_hoc.php?edit=' . (int) $l['id'])) ?>" class="btn btn-sm btn-outline">Sửa</a>
-                <form method="POST" onsubmit="return confirm('Xóa bài học?')"><?= csrf_field() ?><input type="hidden" name="action" value="del_lesson"><input type="hidden" name="id" value="<?= (int) $l['id'] ?>"><button class="btn btn-sm btn-danger">Xóa</button></form>
+                <form method="POST" data-confirm="Xóa bài học?"><?= csrf_field() ?><input type="hidden" name="action" value="del_lesson"><input type="hidden" name="id" value="<?= (int) $l['id'] ?>"><button class="btn btn-sm btn-danger">Xóa</button></form>
               </div>
             </td>
           </tr>

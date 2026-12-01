@@ -5,6 +5,7 @@
  */
 
 if (!function_exists('aq_env')) {
+    /** Đọc và lưu cache mảng cấu hình từ file env.local.php (nếu tồn tại). */
     function aq_load_local_env(): array
     {
         static $cached = null;
@@ -21,6 +22,7 @@ if (!function_exists('aq_env')) {
         return $cached;
     }
 
+    /** Lấy giá trị biến cấu hình theo thứ tự ưu tiên: biến môi trường hệ thống -> env.local.php -> giá trị mặc định. */
     function aq_env(string $key, mixed $default = ''): mixed
     {
         $envVal = getenv($key);
@@ -60,6 +62,7 @@ if (!defined('BASE_URL')) {
 }
 
 if (!function_exists('url')) {
+    /** Tạo đường dẫn tương đối hoàn chỉnh (gắn tiền tố BASE_URL) cho các route nội bộ. */
     function url(string $path = ''): string
     {
         $clean = ltrim($path, '/');
@@ -71,6 +74,7 @@ if (!function_exists('url')) {
 }
 
 if (!function_exists('full_url')) {
+    /** Tạo URL đầy đủ (gồm giao thức http/https và tên miền) dùng cho email hoặc link chia sẻ. */
     function full_url(string $path = ''): string
     {
         $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';

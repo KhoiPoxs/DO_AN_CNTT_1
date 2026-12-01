@@ -22,6 +22,10 @@ $already = $pdo->prepare('SELECT id FROM thanh_vien_phong WHERE phong_thi_id = ?
 $already->execute([$roomId, $uid]);
 
 if (!$already->fetch()) {
+    if ($room['trang_thai'] === 'da_dong') {
+        set_flash('error', 'Phòng thi đấu này đã bị chủ phòng đóng.');
+        redirect('pages/phong_thi/index.php');
+    }
     if ($room['trang_thai'] !== 'cho') {
         set_flash('error', 'Phòng thi đấu đã bắt đầu hoặc đã kết thúc — không thể tham gia muộn.');
         redirect('pages/phong_thi/index.php');

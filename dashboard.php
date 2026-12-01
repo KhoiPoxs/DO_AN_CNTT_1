@@ -92,7 +92,7 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <!-- Banner Chào Mừng & Nút Tiếp Tục Học -->
-<div class="aq-card" style="background:linear-gradient(135deg, rgba(14,165,233,0.18), rgba(99,102,241,0.14)), var(--bg-surface);margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;">
+<div class="aq-card" style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;border-left:4px solid var(--accent-primary);">
   <div style="display:flex;align-items:center;gap:16px;">
     <img src="<?= e(url($currentUser['anh_dai_dien'])) ?>" alt="Avatar" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--accent-primary);">
     <div>
@@ -248,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function () {
       datasets: [{
         label: 'Điểm cao nhất (thang 10)',
         data: scores,
-        backgroundColor: scores.map(s => s >= 8 ? 'rgba(16,185,129,0.78)' : 'rgba(14,165,233,0.72)'),
+        backgroundColor: scores.map(s => s >= 8 ? '#23a55a' : '#5865f2'),
         borderRadius: 8
       }]
     },

@@ -7,11 +7,13 @@
 
 require_once __DIR__ . '/../config/runner.php';
 
+/** Kiểm tra đã cấu hình đường dẫn Sandbox Runner API (Piston/Judge0) hay chưa. */
 function runner_san_sang(): bool
 {
     return RUNNER_API_URL !== '';
 }
 
+/** Điều phối chạy mã nguồn và đầu vào stdin qua Sandbox Runner được cấu hình (Judge0 hoặc Piston). */
 function chay_code_qua_sandbox(string $ngonNgu, string $maNguon, string $stdin, int $timeLimitMs = 2000): array
 {
     if (!runner_san_sang()) {
@@ -43,6 +45,7 @@ function chay_code_qua_sandbox(string $ngonNgu, string $maNguon, string $stdin, 
     return chay_qua_piston($ngonNgu, $maNguon, $stdin, $timeLimitMs);
 }
 
+/** Gửi mã nguồn C++/Python/Java tới API Piston để biên dịch, thực thi và thu kết quả stdout/stderr. */
 function chay_qua_piston(string $ngonNgu, string $maNguon, string $stdin, int $timeLimitMs): array
 {
     $langMap = [
@@ -126,6 +129,7 @@ function chay_qua_piston(string $ngonNgu, string $maNguon, string $stdin, int $t
     ];
 }
 
+/** Gửi mã nguồn C++/Python/Java tới API Judge0 (chế độ wait=true) và ánh xạ trạng thái biên dịch/chạy. */
 function chay_qua_judge0(string $ngonNgu, string $maNguon, string $stdin, int $timeLimitMs): array
 {
     $langIds = ['cpp' => 54, 'python' => 71, 'java' => 62];
@@ -189,6 +193,7 @@ function chay_qua_judge0(string $ngonNgu, string $maNguon, string $stdin, int $t
     ];
 }
 
+/** Chuẩn hóa kết quả stdout (cắt khoảng trắng thừa cuối dòng và đầu/cuối chuỗi) để so sánh Test Case chính xác. */
 function chuan_hoa_output(string $out): string
 {
     $lines = preg_split('/\R/', trim($out)) ?: [];

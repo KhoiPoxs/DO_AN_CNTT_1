@@ -182,7 +182,7 @@ include __DIR__ . '/../../includes/header.php';
       <span id="noteSaveStatus" style="font-size:12px;color:var(--accent-success);"></span>
     </div>
     <textarea id="personalNote" class="form-control" rows="5" placeholder="Viết tóm tắt công thức, lưu ý của riêng bạn cho bài học này..."><?= e($progress['ghi_chu_ca_nhan']) ?></textarea>
-    <button type="button" class="btn btn-outline btn-sm" id="saveNoteBtn" data-bai-id="<?= $baiId ?>" style="margin-top:10px;">
+    <button type="button" class="btn btn-success btn-sm" id="saveNoteBtn" data-bai-id="<?= $baiId ?>" style="margin-top:10px;">
       <i class="fa-solid fa-floppy-disk"></i> Lưu ghi chú
     </button>
   </div>
@@ -228,9 +228,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (res.ok) {
         completeBtn.className = 'btn btn-sm btn-success';
         completeBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> <span>Đã hoàn thành</span>';
-        alert(res.message);
+        await AlgoQuest.alert(res.message);
       } else {
-        alert(res.message || 'Không thể lưu tiến trình.');
+        await AlgoQuest.alert(res.message || 'Không thể lưu tiến trình.');
       }
     });
   }

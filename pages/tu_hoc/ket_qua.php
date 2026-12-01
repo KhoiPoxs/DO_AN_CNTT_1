@@ -102,7 +102,7 @@ include __DIR__ . '/../../includes/header.php';
       $userSel = $d['chon'] ?? [];
       $ok = !empty($d['ket_qua']);
   ?>
-    <div class="aq-card" style="border-color:<?= $ok ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.4)' ?>;">
+    <div class="aq-card" style="border-color:<?= $ok ? 'var(--accent-success)' : 'var(--accent-danger)' ?>;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <strong>Câu <?= $idx + 1 ?>: <?= e($q['noi_dung']) ?></strong>
         <span class="aq-badge <?= $ok ? 'badge-success' : 'badge-danger' ?>"><?= $ok ? 'Chính xác' : 'Sai' ?></span>
@@ -115,7 +115,7 @@ include __DIR__ . '/../../includes/header.php';
             $oid = (int) $opt['id'];
             $isChosen = in_array($oid, $userSel, true);
             $isTrue = (int) $opt['la_dap_an_dung'] === 1;
-            $bg = $isTrue ? 'rgba(16,185,129,0.14)' : ($isChosen ? 'rgba(239,68,68,0.14)' : 'var(--bg-elevated)');
+            $bg = $isTrue ? 'rgba(35, 165, 90, 0.16)' : ($isChosen ? 'rgba(218, 55, 60, 0.16)' : 'var(--bg-elevated)');
         ?>
           <div style="padding:8px 12px;border-radius:8px;background:<?= $bg ?>;font-size:13.5px;display:flex;justify-content:space-between;">
             <span><?= e($opt['noi_dung']) ?></span>

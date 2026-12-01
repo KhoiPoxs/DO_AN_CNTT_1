@@ -80,9 +80,16 @@ include __DIR__ . '/../../includes/header.php';
             <span class="aq-badge" style="font-size:11px;"><?= $m['chu_ky'] === 'hang_tuan' ? 'Hằng tuần' : 'Hằng ngày' ?></span>
             <?= e($m['mo_ta']) ?>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div class="progress-track" style="flex:1;height:7px;"><div class="progress-fill" style="width:<?= $pct ?>%;background:<?= (int) $m['xong'] ? 'var(--accent-success)' : '' ?>;"></div></div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="progress-track" style="flex:1;min-width:120px;height:7px;"><div class="progress-fill" style="width:<?= $pct ?>%;background:<?= (int) $m['xong'] ? 'var(--accent-success)' : '' ?>;"></div></div>
             <span style="font-size:12px;"><?= (int) $m['hien_tai'] ?> / <?= (int) $m['gia_tri_muc_tieu'] ?></span>
+            <?php if (!(int) $m['xong']): ?>
+              <a href="<?= e(url(aq_mission_action_url((string) $m['loai_muc_tieu']))) ?>" class="btn btn-sm btn-success">
+                <i class="fa-solid fa-play"></i> Làm ngay
+              </a>
+            <?php else: ?>
+              <span class="aq-badge badge-success"><i class="fa-solid fa-check"></i> Đã xong</span>
+            <?php endif; ?>
           </div>
         </div>
       <?php endforeach; ?>
@@ -106,7 +113,7 @@ include __DIR__ . '/../../includes/header.php';
               <img src="<?= e(url($fp['anh_dai_dien'])) ?>" style="width:30px;height:30px;border-radius:50%;">
               <div><strong><?= e($fp['ho_ten']) ?></strong> <span style="font-size:12px;color:var(--text-muted);">@<?= e($fp['ten_tai_khoan']) ?></span></div>
             </div>
-            <button type="button" class="btn btn-sm btn-outline" onclick="friendAction('send', <?= (int) $fp['id'] ?>)">+ Kết bạn</button>
+            <button type="button" class="btn btn-sm btn-success" onclick="friendAction('send', <?= (int) $fp['id'] ?>)">+ Kết bạn</button>
           </div>
         <?php endforeach; ?>
       </div>
@@ -135,7 +142,7 @@ include __DIR__ . '/../../includes/header.php';
                 <span class="aq-badge badge-warning">Đã gửi lời mời</span>
               <?php else: ?>
                 <span class="aq-badge badge-success">Bạn bè</span>
-                <button type="button" class="btn btn-sm btn-outline" onclick="friendAction('remove', <?= (int) $fl['friend_id'] ?>)" title="Hủy kết bạn"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="friendAction('remove', <?= (int) $fl['friend_id'] ?>)" title="Hủy kết bạn"><i class="fa-solid fa-xmark"></i></button>
               <?php endif; ?>
             </div>
           </div>
@@ -152,7 +159,7 @@ include __DIR__ . '/../../includes/header.php';
     <?php foreach ($badges as $b):
         $owned = !empty($b['dat_duoc_luc']);
     ?>
-      <div style="padding:14px;border-radius:14px;background:var(--bg-elevated);border:1px solid <?= $owned ? e($b['mau_sac']) : 'var(--border-color)' ?>;opacity:<?= $owned ? '1' : '0.52' ?>;display:flex;gap:12px;align-items:center;">
+      <div style="padding:12px;border-radius:var(--radius-md);background:var(--bg-elevated);border:1px solid <?= $owned ? e($b['mau_sac']) : 'var(--border-color)' ?>;opacity:<?= $owned ? '1' : '0.52' ?>;display:flex;gap:12px;align-items:center;">
         <div style="width:46px;height:46px;border-radius:12px;background:<?= e($b['mau_sac']) ?>22;color:<?= e($b['mau_sac']) ?>;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">
           <i class="fa-solid <?= e($b['bieu_tuong']) ?>"></i>
         </div>
@@ -169,9 +176,10 @@ include __DIR__ . '/../../includes/header.php';
 </div>
 
 <script>
+/** Gửi hành động kết bạn (gửi lời mời, chấp nhận hoặc hủy kết bạn) và tải lại trang. */
 async function friendAction(action, targetId) {
   const res = await AlgoQuest.postJson('api/social/friends.php', { action, target_id: targetId });
-  alert(res.message);
+  await AlgoQuest.alert(res.message);
   if (res.ok) location.reload();
 }
 </script>

@@ -75,7 +75,7 @@ include __DIR__ . '/../includes/header.php';
     <h1 style="margin:4px 0 0;font-size:22px;font-weight:800;">Quản lý Tài khoản Người dùng</h1>
   </div>
   <form method="GET" style="display:flex;gap:8px;flex-wrap:wrap;">
-    <input type="text" name="q" class="form-control" style="width:220px;" value="<?= e($q) ?>" placeholder="Tìm tên, username, email...">
+    <input type="text" name="q" class="form-control" style="flex:1;min-width:160px;max-width:240px;" value="<?= e($q) ?>" placeholder="Tìm tên, username, email...">
     <select name="trang_thai" class="form-select" style="width:auto;">
       <option value="">Mọi trạng thái</option>
       <option value="hoat_dong" <?= $filterStatus === 'hoat_dong' ? 'selected' : '' ?>>Hoạt động</option>
@@ -131,8 +131,8 @@ include __DIR__ . '/../includes/header.php';
                   <?php if ($u['trang_thai'] === 'cho_xac_thuc'): ?>
                     <form method="POST"><?= csrf_field() ?><input type="hidden" name="action" value="activate"><input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>"><button class="btn btn-sm btn-success">Kích hoạt</button></form>
                   <?php endif; ?>
-                  <form method="POST"><?= csrf_field() ?><input type="hidden" name="action" value="toggle_lock"><input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>"><input type="hidden" name="trang_thai" value="<?= e($u['trang_thai']) ?>"><button class="btn btn-sm btn-warning"><?= $u['trang_thai'] === 'bi_khoa' ? 'Mở khóa' : 'Khóa' ?></button></form>
-                  <form method="POST" onsubmit="return confirm('Xóa tài khoản này?')"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>"><button class="btn btn-sm btn-danger">Xóa</button></form>
+                  <form method="POST"><?= csrf_field() ?><input type="hidden" name="action" value="toggle_lock"><input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>"><input type="hidden" name="trang_thai" value="<?= e($u['trang_thai']) ?>"><button class="btn btn-sm <?= $u['trang_thai'] === 'bi_khoa' ? 'btn-success' : 'btn-warning' ?>"><?= $u['trang_thai'] === 'bi_khoa' ? 'Mở khóa' : 'Khóa' ?></button></form>
+                  <form method="POST" data-confirm="Xóa tài khoản này?"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>"><button class="btn btn-sm btn-danger">Xóa</button></form>
                 </div>
               <?php else: ?>
                 <span style="font-size:12px;color:var(--text-muted);">Đang đăng nhập</span>

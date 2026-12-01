@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../config/mail.php';
 
+/** Gửi email HTML qua kết nối socket SMTP (hỗ trợ STARTTLS và SSL/TLS) bằng tài khoản đã cấu hình. */
 function gui_email_smtp(string $toEmail, string $toName, string $subject, string $htmlBody): array
 {
     if (SMTP_HOST === '' || SMTP_USERNAME === '' || SMTP_PASSWORD === '') {
@@ -33,6 +34,7 @@ function gui_email_smtp(string $toEmail, string $toName, string $subject, string
 
     stream_set_timeout($socket, 12);
 
+    /** Đọc phản hồi đa dòng từ máy chủ SMTP qua socket. */
     $read = static function () use ($socket): string {
         $data = '';
         while ($line = fgets($socket, 515)) {
@@ -44,6 +46,7 @@ function gui_email_smtp(string $toEmail, string $toName, string $subject, string
         return $data;
     };
 
+    /** Gửi một lệnh SMTP và kiểm tra mã trạng thái trả về có nằm trong danh sách kỳ vọng không. */
     $cmd = static function (string $command, array $expectedCodes) use ($socket, $read): array {
         fwrite($socket, $command . "\r\n");
         $resp = $read();

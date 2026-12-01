@@ -18,7 +18,7 @@ if ($currentUser) {
 }
 ?>
 <header class="app-topbar">
-  <div style="display:flex;align-items:center;gap:12px;">
+  <div class="topbar-left">
     <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu">
       <i class="fa-solid fa-bars"></i>
     </button>
@@ -36,7 +36,7 @@ if ($currentUser) {
         <span><?= (int) $currentUser['chuoi_ngay_hoc'] ?> ngày</span>
       </span>
       <span class="stat-pill" title="Tổng điểm kinh nghiệm (XP)">
-        <i class="fa-solid fa-bolt" style="color:#0ea5e9;"></i>
+        <i class="fa-solid fa-bolt" style="color:var(--accent-primary);"></i>
         <span><?= number_format((int) $currentUser['tong_xp']) ?> XP</span>
       </span>
 
@@ -59,7 +59,7 @@ if ($currentUser) {
               <?php foreach ($unreadNotifs as $tb): ?>
                 <a href="<?= e($tb['duong_dan'] ? url($tb['duong_dan']) : '#') ?>"
                    class="<?= (int) $tb['da_doc'] === 0 ? 'notif-unread' : '' ?>"
-                   style="display:block;padding:10px 14px;border-bottom:1px solid var(--border-color);color:var(--text-primary);<?= (int) $tb['da_doc'] === 0 ? 'background:rgba(14,165,233,0.08);' : '' ?>">
+                   style="display:block;padding:10px 14px;border-bottom:1px solid var(--border-color);color:var(--text-primary);">
                   <div style="font-weight:600;font-size:13px;"><?= e($tb['tieu_de']) ?></div>
                   <div style="font-size:12px;color:var(--text-secondary);"><?= e($tb['noi_dung']) ?></div>
                   <div style="font-size:11px;color:var(--text-muted);margin-top:3px;"><?= e(thoi_gian_tuong_doi($tb['created_at'])) ?></div>
@@ -77,7 +77,7 @@ if ($currentUser) {
 
     <?php if ($currentUser): ?>
       <a href="<?= e(url('pages/cai_dat/ho_so.php')) ?>" style="display:flex;align-items:center;gap:8px;color:var(--text-primary);" title="Hồ sơ cá nhân">
-        <img src="<?= e(url($currentUser['anh_dai_dien'])) ?>" alt="Avatar" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-primary);">
+        <img src="<?= e(url($currentUser['anh_dai_dien'])) ?>" alt="Avatar" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
       </a>
     <?php endif; ?>
   </div>

@@ -23,13 +23,13 @@ $hideRightRail = true;
 include __DIR__ . '/includes/header.php';
 ?>
 
-<section class="aq-card" style="padding:36px 32px;background:radial-gradient(circle at 85% 20%, rgba(14,165,233,0.18), transparent 45%), radial-gradient(circle at 15% 80%, rgba(99,102,241,0.14), transparent 45%), var(--bg-surface);margin-bottom:24px;">
-  <div style="display:grid;grid-template-columns:1.25fr 0.9fr;gap:32px;align-items:center;">
+<section class="aq-card" style="padding:28px 24px;margin-bottom:20px;">
+  <div class="split-hero">
     <div>
       <span class="aq-badge badge-info" style="margin-bottom:14px;">
         <i class="fa-solid fa-rocket"></i> LỘ TRÌNH HỌC TẬP GAMIFIED &bull; TÍCH HỢP GEMINI AI
       </span>
-      <h1 style="font-size:36px;line-height:1.2;margin:0 0 14px;font-weight:800;">
+      <h1 style="font-size:clamp(24px,5vw,36px);line-height:1.2;margin:0 0 14px;font-weight:800;">
         Cấu trúc dữ liệu và Giải thuật <span style="color:var(--accent-primary);">trực quan &amp; tương tác</span>
       </h1>
       <p style="color:var(--text-secondary);font-size:15.5px;margin-bottom:20px;">
@@ -37,7 +37,7 @@ include __DIR__ . '/includes/header.php';
       </p>
 
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;">
-        <span class="aq-badge"><i class="fa-solid fa-code" style="color:#0ea5e9;"></i> C++17</span>
+        <span class="aq-badge"><i class="fa-solid fa-code" style="color:var(--accent-primary);"></i> C++17</span>
         <span class="aq-badge"><i class="fa-brands fa-python" style="color:#f59e0b;"></i> Python 3</span>
         <span class="aq-badge"><i class="fa-brands fa-java" style="color:#ef4444;"></i> Java</span>
         <span class="aq-badge"><i class="fa-solid fa-wand-magic-sparkles" style="color:#a855f7;"></i> Trực quan JS</span>
@@ -70,22 +70,22 @@ include __DIR__ . '/includes/header.php';
       </div>
     </div>
 
-    <div class="aq-card" style="background:rgba(13,17,23,0.55);border-style:dashed;">
+    <div class="aq-card" style="background:var(--bg-elevated);">
       <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:14px;letter-spacing:0.06em;">BẢN ĐỒ CHINH PHỤC 8 CHƯƠNG</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:center;">
+      <div class="chapter-map-grid">
         <?php foreach ($chapters as $idx => $ch): ?>
-          <div style="padding:12px 8px;border-radius:14px;background:var(--bg-elevated);border:1px solid <?= e($ch['mau_sac']) ?>55;">
-            <div style="width:38px;height:38px;border-radius:10px;background:<?= e($ch['mau_sac']) ?>22;color:<?= e($ch['mau_sac']) ?>;display:inline-flex;align-items:center;justify-content:center;margin-bottom:6px;">
+          <div style="padding:12px 8px;border-radius:8px;background:var(--bg-surface);border:1px solid <?= e($ch['mau_sac']) ?>;">
+            <div style="width:38px;height:38px;border-radius:8px;background:<?= e($ch['mau_sac']) ?>;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-bottom:6px;">
               <i class="fa-solid <?= e($ch['bieu_tuong']) ?>"></i>
             </div>
             <div style="font-size:11.5px;font-weight:700;">Chương <?= (int) $ch['thu_tu'] ?></div>
           </div>
         <?php endforeach; ?>
-        <div style="padding:12px 8px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.45);">
-          <div style="width:38px;height:38px;border-radius:10px;background:rgba(245,158,11,0.2);color:#fbbf24;display:inline-flex;align-items:center;justify-content:center;margin-bottom:6px;">
+        <div style="padding:12px 8px;border-radius:8px;background:var(--bg-surface);border:1px solid var(--accent-warning);">
+          <div style="width:38px;height:38px;border-radius:8px;background:var(--accent-warning);color:#1e1f22;display:inline-flex;align-items:center;justify-content:center;margin-bottom:6px;">
             <i class="fa-solid fa-certificate"></i>
           </div>
-          <div style="font-size:11.5px;font-weight:700;color:#fbbf24;">Chứng chỉ</div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--accent-warning);">Chứng chỉ</div>
         </div>
       </div>
     </div>

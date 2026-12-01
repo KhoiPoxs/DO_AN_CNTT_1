@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/functions.php';
 
+/** Cộng XP an toàn theo mã chống trùng lặp trong Transaction, tự động cập nhật cấp độ và nhiệm vụ nhận XP. */
 function cong_xp_an_toan(PDO $pdo, int $userId, string $nguonXp, ?int $refId, string $maChongTrung, int $soXp, string $moTa): int
 {
     if ($soXp <= 0) {
@@ -51,6 +52,7 @@ function cong_xp_an_toan(PDO $pdo, int $userId, string $nguonXp, ?int $refId, st
     }
 }
 
+/** Cập nhật chuỗi ngày học liên tiếp (Streak) của học viên dựa trên ngày học gần nhất. */
 function cap_nhat_streak(PDO $pdo, int $userId): int
 {
     $stmt = $pdo->prepare('SELECT chuoi_ngay_hoc, ngay_hoc_gan_nhat FROM nguoi_dung WHERE id = ? LIMIT 1');
@@ -74,6 +76,7 @@ function cap_nhat_streak(PDO $pdo, int $userId): int
     return $newStreak;
 }
 
+/** Cập nhật tiến độ nhiệm vụ hằng ngày/hằng tuần theo loại mục tiêu và tự động trao thưởng XP khi hoàn thành. */
 function cap_nhat_nhiem_vu(PDO $pdo, int $userId, string $loaiMucTieu, int $giaTriThem = 1): void
 {
     $missions = $pdo->prepare('SELECT * FROM nhiem_vu WHERE is_active = 1 AND loai_muc_tieu = ?');
@@ -112,6 +115,7 @@ function cap_nhat_nhiem_vu(PDO $pdo, int $userId, string $loaiMucTieu, int $giaT
     }
 }
 
+/** Kiểm tra các điều kiện thành tích chưa mở khóa của học viên, tự động trao huy hiệu và thưởng XP. */
 function kiem_tra_thanh_tich(PDO $pdo, int $userId): array
 {
     $unlockedNew = [];
@@ -156,6 +160,7 @@ function kiem_tra_thanh_tich(PDO $pdo, int $userId): array
     return $unlockedNew;
 }
 
+/** Kiểm tra học viên đã vượt qua tất cả chương hoạt động chưa; nếu đủ điều kiện sẽ cấp Chứng chỉ kèm chữ ký HMAC. */
 function kiem_tra_va_cap_chung_chi(PDO $pdo, int $userId): ?array
 {
     $existing = $pdo->prepare('SELECT * FROM chung_chi WHERE nguoi_dung_id = ? LIMIT 1');

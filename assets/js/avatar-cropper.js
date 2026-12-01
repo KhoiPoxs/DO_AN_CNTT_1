@@ -10,6 +10,7 @@
   let dragging = false;
   let lastX = 0, lastY = 0;
 
+  /** Vẽ lại bản xem trước ảnh đại diện đã phóng to/dịch chuyển cắt theo hình tròn lên Canvas. */
   function draw() {
     const canvas = document.getElementById('avatarCropCanvas');
     if (!canvas || !img) return;
@@ -33,7 +34,7 @@
     ctx.restore();
 
     // Viền vòng tròn hướng dẫn
-    ctx.strokeStyle = '#0ea5e9';
+    ctx.strokeStyle = '#5865f2';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
@@ -54,7 +55,7 @@
       const file = e.target.files[0];
       if (!file) return;
       if (!file.type.startsWith('image/')) {
-        alert('Vui lòng chọn tệp hình ảnh (PNG, JPG, WebP).');
+        AlgoQuest.alert('Vui lòng chọn tệp hình ảnh (PNG, JPG, WebP).');
         return;
       }
       const reader = new FileReader();
@@ -118,7 +119,7 @@
       confirmBtn.disabled = true;
       const res = await AlgoQuest.postJson('api/auth/avatar_upload.php', { mode: 'upload_cropped', image_base64: dataUrl });
       confirmBtn.disabled = false;
-      alert(res.message);
+      await AlgoQuest.alert(res.message);
       if (res.ok) location.reload();
     });
   });

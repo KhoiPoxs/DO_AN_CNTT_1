@@ -6,7 +6,8 @@ require_once __DIR__ . '/core/auth.php';
 require_once __DIR__ . '/core/permission.php';
 require_once __DIR__ . '/config/google.php';
 
-if (current_user()) {
+$isAddAccount = !empty($_GET['add_account']) || !empty($_POST['add_account']);
+if (current_user() && !$isAddAccount) {
     redirect('dashboard.php');
 }
 
@@ -62,7 +63,9 @@ if (isset($_GET['google_callback']) && !empty($_GET['code'])) {
                         $pdo->prepare('UPDATE nguoi_dung SET google_id = ?, da_xac_thuc_email = 1, trang_thai = "hoat_dong" WHERE id = ?')
                             ->execute([$gid, (int) $u['id']]);
                         khoi_tao_phien_nguoi_dung($pdo, $u, true);
-                        redirect('dashboard.php');
+                        $nextUrl = $_SESSION['login_redirect'] ?? null;
+                        unset($_SESSION['login_redirect']);
+                        redirect(($nextUrl && !str_contains($nextUrl, '://')) ? $nextUrl : 'dashboard.php');
                     }
                 } else {
                     $baseUsername = preg_replace('/[^a-zA-Z0-9_]/', '', explode('@', $email)[0]) ?: 'user';
@@ -84,7 +87,9 @@ if (isset($_GET['google_callback']) && !empty($_GET['code'])) {
                     $stmt->execute([$gid, $email]);
                     $newUser = $stmt->fetch();
                     khoi_tao_phien_nguoi_dung($pdo, $newUser, true);
-                    redirect('dashboard.php');
+                    $nextUrl = $_SESSION['login_redirect'] ?? null;
+                    unset($_SESSION['login_redirect']);
+                    redirect(($nextUrl && !str_contains($nextUrl, '://')) ? $nextUrl : 'dashboard.php');
                 }
             } else {
                 $errorMsg = 'Không lấy được thông tin tài khoản Google.';
@@ -105,6 +110,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
     if ($res['ok']) {
         set_flash('success', 'Đăng nhập thành công! Chào mừng ' . $res['user']['ho_ten'] . '.');
+        $nextUrl = $_SESSION['login_redirect'] ?? null;
+        unset($_SESSION['login_redirect']);
+        if ($nextUrl && !str_contains($nextUrl, '://')) {
+            redirect($nextUrl);
+        }
         redirect(is_admin($res['user']) ? 'admin/index.php' : 'dashboard.php');
     }
     $errorMsg = $res['message'];
@@ -125,7 +135,7 @@ $pageTitle = 'Đăng nhập – AlgoQuest';
 $isMinimalLayout = true;
 include __DIR__ . '/includes/header.php';
 ?>
-<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at top right, rgba(14,165,233,0.16), transparent 45%), var(--bg-body);">
+<div class="auth-wrap">
   <div class="aq-card" style="width:100%;max-width:440px;padding:30px;">
     <div style="text-align:center;margin-bottom:24px;">
       <a href="<?= e(url('index.php')) ?>" style="display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:800;color:var(--text-primary);">
@@ -134,6 +144,9 @@ include __DIR__ . '/includes/header.php';
       <p style="color:var(--text-secondary);font-size:14px;margin:8px 0 0;">Đăng nhập để tiếp tục hành trình chinh phục CTDL&amp;GT</p>
     </div>
 
+    <?php if ($isAddAccount): ?>
+      <div class="alert alert-info"><i class="fa-solid fa-users"></i><div>Đăng nhập tài khoản mới để thêm vào danh sách <strong>Chuyển tài khoản</strong>.</div></div>
+    <?php endif; ?>
     <?php foreach (get_flashes() as $fl): ?>
       <div class="alert alert-<?= e($fl['type']) ?>"><?= e($fl['message']) ?></div>
     <?php endforeach; ?>
@@ -143,9 +156,10 @@ include __DIR__ . '/includes/header.php';
 
     <form method="POST">
       <?= csrf_field() ?>
+      <?php if ($isAddAccount): ?><input type="hidden" name="add_account" value="1"><?php endif; ?>
       <div class="form-group">
         <label class="form-label">Tên tài khoản hoặc Email Gmail</label>
-        <input type="text" name="identifier" class="form-control" required value="<?= e($_POST['identifier'] ?? '') ?>" placeholder="VD: minhanh hoặc email@gmail.com">
+        <input type="text" name="identifier" class="form-control" required value="<?= e($_POST['identifier'] ?? $_GET['identifier'] ?? '') ?>" placeholder="VD: minhanh hoặc email@gmail.com">
       </div>
       <div class="form-group">
         <label class="form-label">Mật khẩu</label>
@@ -157,7 +171,7 @@ include __DIR__ . '/includes/header.php';
         </label>
         <a href="<?= e(url('forgot_password.php')) ?>">Quên mật khẩu?</a>
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;" data-loading-text="Đang đăng nhập...">
         <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập
       </button>
     </form>
@@ -169,13 +183,17 @@ include __DIR__ . '/includes/header.php';
         <i class="fa-brands fa-google" style="color:#ea4335;"></i> Đăng nhập bằng Google
       </a>
     <?php else: ?>
-      <button type="button" class="btn btn-outline" style="width:100%;opacity:0.7;" onclick="alert('Quản trị viên chưa cấu hình GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET trong config/env.local.php.')">
+      <button type="button" class="btn btn-outline" style="width:100%;opacity:0.7;" data-alert="Quản trị viên chưa cấu hình GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET trong config/env.local.php.">
         <i class="fa-brands fa-google" style="color:#ea4335;"></i> Đăng nhập bằng Google (Chưa cấu hình)
       </button>
     <?php endif; ?>
 
     <div style="text-align:center;margin-top:20px;font-size:13.5px;color:var(--text-secondary);">
-      Chưa có tài khoản? <a href="<?= e(url('register.php')) ?>" style="font-weight:600;">Đăng ký ngay</a>
+      <?php if ($isAddAccount && current_user()): ?>
+        <a href="<?= e(url('pages/cai_dat/index.php')) ?>" style="font-weight:600;">&larr; Quay lại Cài đặt tài khoản</a>
+      <?php else: ?>
+        Chưa có tài khoản? <a href="<?= e(url('register.php')) ?>" style="font-weight:600;">Đăng ký ngay</a>
+      <?php endif; ?>
     </div>
   </div>
 </div>

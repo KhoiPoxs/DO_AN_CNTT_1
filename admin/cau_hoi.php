@@ -184,7 +184,7 @@ include __DIR__ . '/../includes/header.php';
       <?php endfor; ?>
 
       <div style="display:flex;gap:8px;margin-top:10px;">
-        <button type="submit" class="btn btn-primary"><?= $editQ ? 'Cập nhật câu hỏi' : '+ Thêm câu hỏi' ?></button>
+        <button type="submit" class="btn btn-success"><?= $editQ ? 'Cập nhật câu hỏi' : '+ Thêm câu hỏi' ?></button>
         <?php if ($editQ): ?><a href="<?= e(url('admin/cau_hoi.php')) ?>" class="btn btn-outline">Hủy sửa</a><?php endif; ?>
       </div>
     </form>
@@ -218,7 +218,7 @@ include __DIR__ . '/../includes/header.php';
             <td>
               <div style="display:flex;gap:6px;">
                 <a href="<?= e(url('admin/cau_hoi.php?edit=' . (int) $q['id'])) ?>" class="btn btn-sm btn-outline">Sửa</a>
-                <form method="POST" onsubmit="return confirm('Xóa câu hỏi này?')"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="cau_hoi_id" value="<?= (int) $q['id'] ?>"><button class="btn btn-sm btn-danger">Xóa</button></form>
+                <form method="POST" data-confirm="Xóa câu hỏi này?"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="cau_hoi_id" value="<?= (int) $q['id'] ?>"><button class="btn btn-sm btn-danger">Xóa</button></form>
               </div>
             </td>
           </tr>

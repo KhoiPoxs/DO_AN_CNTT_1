@@ -11,6 +11,7 @@ define('DB_NAME', (string) aq_env('DB_NAME', 'ctdlgt_ai'));
 define('DB_USERNAME', (string) aq_env('DB_USERNAME', 'root'));
 define('DB_PASSWORD', (string) aq_env('DB_PASSWORD', ''));
 
+/** Khởi tạo và tái sử dụng kết nối PDO tới CSDL MySQL/MariaDB (UTF8MB4). */
 function get_db(): PDO
 {
     static $pdo = null;

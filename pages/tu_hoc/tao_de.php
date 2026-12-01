@@ -120,7 +120,7 @@ include __DIR__ . '/../../includes/header.php';
           <?php endforeach; ?>
         </div>
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;">Tạo đề &amp; Làm bài ngay</button>
+      <button type="submit" class="btn btn-success" style="width:100%;">Tạo đề &amp; Làm bài ngay</button>
     </form>
   </div>
 
@@ -174,7 +174,7 @@ include __DIR__ . '/../../includes/header.php';
           <input type="number" id="aiThoiGian" class="form-control" value="10" min="5" max="60">
         </div>
       </div>
-      <button type="submit" class="btn btn-primary" id="aiGenBtn" style="width:100%;background:linear-gradient(135deg,#8b5cf6,#6366f1);">
+      <button type="submit" class="btn btn-primary" id="aiGenBtn" style="width:100%;">
         <i class="fa-solid fa-robot"></i> Gọi Gemini AI tạo đề (Chờ Admin duyệt)
       </button>
     </form>
@@ -227,7 +227,6 @@ document.getElementById('aiGenForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.getElementById('aiGenBtn');
   const box = document.getElementById('aiGenResult');
-  btn.disabled = true;
   box.innerHTML = '<div class="alert alert-info">Đang gọi Google Gemini API để biên soạn câu hỏi...</div>';
 
   try {
@@ -238,14 +237,16 @@ document.getElementById('aiGenForm')?.addEventListener('submit', async (e) => {
       muc_do: document.getElementById('aiMucDo').value,
       so_cau: Number(document.getElementById('aiSoCau').value),
       thoi_gian: Number(document.getElementById('aiThoiGian').value),
+    }, {
+      loadingButton: btn,
+      loadingButtonText: 'Đang gọi AI tạo đề...',
+      loadingOverlay: 'Gemini AI đang biên soạn đề thi...',
     });
     box.innerHTML = res.ok
       ? `<div class="alert alert-success">${res.message}</div>`
       : `<div class="alert alert-error">${res.message}</div>`;
   } catch (err) {
     box.innerHTML = '<div class="alert alert-error">Lỗi kết nối máy chủ.</div>';
-  } finally {
-    btn.disabled = false;
   }
 });
 </script>

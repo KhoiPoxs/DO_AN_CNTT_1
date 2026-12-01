@@ -61,7 +61,7 @@ include __DIR__ . '/../../includes/header.php';
 ?>
 
 <div class="aq-card" style="padding:0;overflow:hidden;margin-bottom:20px;">
-  <div style="height:125px;background:linear-gradient(135deg,#0284c7,#4f46e5,#9333ea);"></div>
+  <div style="height:110px;background:var(--accent-primary);"></div>
   <div style="padding:0 24px 24px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-top:-44px;">
     <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;">
       <img src="<?= e(url($profile['anh_dai_dien'])) ?>" alt="Avatar" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid var(--bg-surface);background:var(--bg-surface);">
@@ -114,18 +114,20 @@ include __DIR__ . '/../../includes/header.php';
     <?php if (!$qRows): ?>
       <p style="color:var(--text-muted);font-size:13.5px;">Chưa có lịch sử làm bài.</p>
     <?php else: ?>
-      <table class="aq-table">
-        <thead><tr><th>Bài thi</th><th>Đúng</th><th>Điểm</th></tr></thead>
-        <tbody>
-          <?php foreach ($qRows as $qr): ?>
-            <tr>
-              <td><?= e($qr['ten_de_thi'] ?: ($qr['ma_chuong'] ?: 'Luyện tập')) ?></td>
-              <td><?= (int) $qr['so_cau_dung'] ?>/<?= (int) $qr['tong_cau'] ?></td>
-              <td><strong><?= number_format((float) $qr['thang_diem_10'], 1) ?></strong></td>
-            </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table class="aq-table">
+          <thead><tr><th>Bài thi</th><th>Đúng</th><th>Điểm</th></tr></thead>
+          <tbody>
+            <?php foreach ($qRows as $qr): ?>
+              <tr>
+                <td><?= e($qr['ten_de_thi'] ?: ($qr['ma_chuong'] ?: 'Luyện tập')) ?></td>
+                <td><?= (int) $qr['so_cau_dung'] ?>/<?= (int) $qr['tong_cau'] ?></td>
+                <td><strong><?= number_format((float) $qr['thang_diem_10'], 1) ?></strong></td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
     <?php endif; ?>
   </div>
 </div>

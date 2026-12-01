@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../core/permission.php';
 require_once __DIR__ . '/../../core/xp_engine.php';
+require_once __DIR__ . '/_helper.php';
 
 $user = require_login(true);
 $body = json_decode(file_get_contents('php://input'), true) ?: $_POST;
@@ -15,8 +16,8 @@ $stmt = $pdo->prepare('SELECT *, UNIX_TIMESTAMP(bat_dau_luc) AS start_ts FROM ph
 $stmt->execute([$roomId]);
 $room = $stmt->fetch();
 
-if (!$room || $room['trang_thai'] === 'cho') {
-    json_response(['ok' => false, 'message' => 'Phòng thi chưa bắt đầu hoặc không tồn tại.'], 400);
+if (!$room || $room['trang_thai'] === 'cho' || $room['trang_thai'] === 'da_dong') {
+    json_response(['ok' => false, 'message' => 'Phòng thi chưa bắt đầu, đã đóng hoặc không tồn tại.'], 400);
 }
 
 $memStmt = $pdo->prepare('SELECT * FROM thanh_vien_phong WHERE phong_thi_id = ? AND nguoi_dung_id = ? LIMIT 1');
@@ -69,11 +70,19 @@ try {
     cong_xp_an_toan($pdo, $uid, 'phong_thi', $roomId, 'ROOM_' . $roomId, 30 + $soDung * 4, 'Tham gia thi đấu phòng ' . $room['ma_phong']);
     cap_nhat_nhiem_vu($pdo, $uid, 'thi_dau', 1);
     cap_nhat_streak($pdo, $uid);
+
+    // Nếu tất cả thành viên đã nộp bài -> chốt kết thúc trận đấu & lưu thứ hạng ngay
+    $remStmt = $pdo->prepare('SELECT COUNT(*) FROM thanh_vien_phong WHERE phong_thi_id = ? AND da_nop_bai = 0');
+    $remStmt->execute([$roomId]);
+    if ((int) $remStmt->fetchColumn() === 0 && $room['trang_thai'] === 'dang_thi') {
+        $pdo->prepare('UPDATE phong_thi SET trang_thai = "ket_thuc", ket_thuc_luc = NOW() WHERE id = ?')->execute([$roomId]);
+    }
     $pdo->commit();
 } catch (Throwable $e) {
     $pdo->rollBack();
     json_response(['ok' => false, 'message' => 'Lỗi lưu kết quả phòng thi: ' . $e->getMessage()], 500);
 }
 
+aq_room_lay_va_cap_nhat_hang($pdo, $roomId, true);
 kiem_tra_thanh_tich($pdo, $uid);
 json_response(['ok' => true, 'diem_so' => $diem, 'so_cau_dung' => $soDung, 'so_cau_sai' => $soSai]);

@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ma = trim((string) $_POST['ma_chuong']);
         $ten = trim((string) $_POST['ten_chuong']);
         $moTa = trim((string) $_POST['mo_ta']);
-        $mau = trim((string) $_POST['mau_sac']) ?: '#0ea5e9';
+        $mau = trim((string) $_POST['mau_sac']) ?: '#5865f2';
         $active = !empty($_POST['is_active']) ? 1 : 0;
 
         if ($id > 0) {
@@ -56,15 +56,16 @@ include __DIR__ . '/../includes/header.php';
     <input type="hidden" name="id" value="<?= (int) ($editCh['id'] ?? 0) ?>">
     <div><label class="form-label">Thứ tự</label><input type="number" name="thu_tu" class="form-control" required value="<?= (int) ($editCh['thu_tu'] ?? (count($chapters) + 1)) ?>"></div>
     <div><label class="form-label">Mã chương</label><input type="text" name="ma_chuong" class="form-control" required value="<?= e($editCh['ma_chuong'] ?? '') ?>" placeholder="CH09"></div>
-    <div><label class="form-label">Màu sắc</label><input type="color" name="mau_sac" class="form-control" value="<?= e($editCh['mau_sac'] ?? '#0ea5e9') ?>" style="height:42px;"></div>
-    <div style="grid-column:span 2;"><label class="form-label">Tên chương</label><input type="text" name="ten_chuong" class="form-control" required value="<?= e($editCh['ten_chuong'] ?? '') ?>"></div>
+    <div><label class="form-label">Màu sắc</label><input type="color" name="mau_sac" class="form-control" value="<?= e($editCh['mau_sac'] ?? '#5865f2') ?>" style="height:42px;"></div>
+    <div class="grid-span-2"><label class="form-label">Tên chương</label><input type="text" name="ten_chuong" class="form-control" required value="<?= e($editCh['ten_chuong'] ?? '') ?>"></div>
     <div><label><input type="checkbox" name="is_active" value="1" <?= (!$editCh || !empty($editCh['is_active'])) ? 'checked' : '' ?>> Hiển thị hoạt động</label></div>
-    <div style="grid-column:span 2;"><label class="form-label">Mô tả</label><input type="text" name="mo_ta" class="form-control" value="<?= e($editCh['mo_ta'] ?? '') ?>"></div>
-    <div><button type="submit" class="btn btn-primary" style="width:100%;"><?= $editCh ? 'Lưu cập nhật' : '+ Thêm chương' ?></button></div>
+    <div class="grid-span-2"><label class="form-label">Mô tả</label><input type="text" name="mo_ta" class="form-control" value="<?= e($editCh['mo_ta'] ?? '') ?>"></div>
+    <div><button type="submit" class="btn btn-success" style="width:100%;"><?= $editCh ? 'Lưu cập nhật' : '+ Thêm chương' ?></button></div>
   </form>
 </div>
 
 <div class="aq-card">
+  <div class="table-wrap">
   <table class="aq-table">
     <thead><tr><th>TT</th><th>Mã</th><th>Tên chương</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
     <tbody>
@@ -79,6 +80,7 @@ include __DIR__ . '/../includes/header.php';
       <?php endforeach; ?>
     </tbody>
   </table>
+  </div>
 </div>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>

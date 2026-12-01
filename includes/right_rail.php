@@ -54,17 +54,25 @@ if ($currentUser && !$hideRightRail):
     <div style="display:flex;flex-direction:column;gap:12px;">
       <?php foreach ($dailyMissions as $m):
           $pct = min(100, (int) round(((int) $m['gia_tri_hien_tai'] / max(1, (int) $m['gia_tri_muc_tieu'])) * 100));
+          $isDone = ((int) $m['da_hoan_thanh'] === 1);
       ?>
         <div>
-          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;gap:6px;">
             <span style="font-weight:500;"><?= e($m['ten_nhiem_vu']) ?></span>
-            <span style="color:var(--accent-primary);font-weight:600;">+<?= (int) $m['xp_thuong'] ?> XP</span>
+            <span style="color:var(--accent-primary);font-weight:600;white-space:nowrap;">+<?= (int) $m['xp_thuong'] ?> XP</span>
           </div>
           <div class="progress-track" style="height:7px;">
-            <div class="progress-fill" style="width:<?= $pct ?>%;background:<?= (int)$m['da_hoan_thanh'] ? 'var(--accent-success)' : '' ?>;"></div>
+            <div class="progress-fill" style="width:<?= $pct ?>%;background:<?= $isDone ? 'var(--accent-success)' : '' ?>;"></div>
           </div>
-          <div style="font-size:11px;color:var(--text-muted);text-align:right;margin-top:2px;">
-            <?= (int) $m['gia_tri_hien_tai'] ?>/<?= (int) $m['gia_tri_muc_tieu'] ?>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
+            <span style="font-size:11px;color:var(--text-muted);"><?= (int) $m['gia_tri_hien_tai'] ?>/<?= (int) $m['gia_tri_muc_tieu'] ?></span>
+            <?php if (!$isDone): ?>
+              <a href="<?= e(url(aq_mission_action_url((string) $m['loai_muc_tieu']))) ?>" class="btn btn-sm btn-success" style="padding:2px 9px;min-height:24px;font-size:11.5px;">
+                <i class="fa-solid fa-play"></i> Làm ngay
+              </a>
+            <?php else: ?>
+              <span class="aq-badge badge-success" style="font-size:10.5px;">Đã xong</span>
+            <?php endif; ?>
           </div>
         </div>
       <?php endforeach; ?>

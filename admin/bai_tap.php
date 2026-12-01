@@ -96,7 +96,7 @@ include __DIR__ . '/../includes/header.php';
         <div class="form-group"><label class="form-label">Test mẫu Input</label><textarea name="tc_in" class="form-control" rows="2"></textarea></div>
         <div class="form-group"><label class="form-label">Test mẫu Output</label><textarea name="tc_out" class="form-control" rows="2"></textarea></div>
       </div>
-      <button type="submit" class="btn btn-primary">+ Tạo bài tập</button>
+      <button type="submit" class="btn btn-success">+ Tạo bài tập</button>
     </form>
   </div>
 
@@ -142,7 +142,7 @@ include __DIR__ . '/../includes/header.php';
             <td>
               <div style="display:flex;gap:6px;">
                 <a href="<?= e(url('admin/bai_tap.php?tc=' . (int) $p['id'])) ?>" class="btn btn-sm btn-outline">Test Case</a>
-                <form method="POST" onsubmit="return confirm('Xóa bài tập?')"><?= csrf_field() ?><input type="hidden" name="action" value="del_problem"><input type="hidden" name="bai_tap_id" value="<?= (int) $p['id'] ?>"><button class="btn btn-sm btn-danger">Xóa</button></form>
+                <form method="POST" data-confirm="Xóa bài tập?"><?= csrf_field() ?><input type="hidden" name="action" value="del_problem"><input type="hidden" name="bai_tap_id" value="<?= (int) $p['id'] ?>"><button class="btn btn-sm btn-danger">Xóa</button></form>
               </div>
             </td>
           </tr>
